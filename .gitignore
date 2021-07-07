@@ -1,0 +1,8 @@
+**/obj
+**/*.user
+/.vs
+**/bin
+/x64/Debug
+/Debug
+/x64/Release
+/Release
