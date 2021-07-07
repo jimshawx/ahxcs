@@ -66,7 +66,7 @@ namespace AHXcs
 			tune_start();
 
 			for (;;)
-			Thread.Sleep(5000);
+				Thread.Sleep(5000);
 
 			tune_shutdown();
 		}

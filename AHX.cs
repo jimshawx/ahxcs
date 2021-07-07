@@ -143,7 +143,7 @@ namespace AHX
 		{
 			var s = new StringBuilder();
 			while (sb[ptr] != 0)
-				s.Append(sb[ptr++]);
+				s.Append((char)sb[ptr++]);
 			name = s.ToString();
 		}
 		private int strlen(byte[] sb, int ptr)
@@ -167,7 +167,7 @@ namespace AHX
 
 			// Header ////////////////////////////////////////////
 			// Songname
-			int NamePtr = SongBuffer[(SongBuffer[4] << 8) | SongBuffer[5]];
+			int NamePtr = (SongBuffer[4] << 8) | SongBuffer[5];
 			strcpy(out Song.Name, SongBuffer, NamePtr);
 			NamePtr += strlen(SongBuffer, NamePtr) + 1;
 			Song.SpeedMultiplier = ((SongBuffer[6] >> 5) & 3) + 1;
@@ -812,9 +812,7 @@ namespace AHX
 				WaveformTab[2] = Voices[v].SquareTempBuffer;
 				for (int i = 0; i < (1 << Voices[v].WaveLength) * 4; i++)
 				{
-					//todo:
-					//Voices[v].SquareTempBuffer[i] = Waves.Squares[SquarePtr];
-					Voices[v].SquareTempBuffer[i] = Waves.Squares[0];
+					Voices[v].SquareTempBuffer[i] = Waves.Squares[SquarePtr];
 					SquarePtr += Delta;
 				}
 				Voices[v].NewWaveform = 1;
@@ -845,8 +843,7 @@ namespace AHX
 					WNRandom += 2239384;
 					WNRandom = ((((WNRandom >> 8) | (WNRandom << 24)) + 782323) ^ 75) - 6735;
 				}
-				//todo:
-				Voices[v].AudioSource = WaveformTab[Voices[v].Waveform];//[AudioSource..];
+				Voices[v].AudioSource = WaveformTab[Voices[v].Waveform][AudioSource..];
 			}
 			//StillHoldWaveform
 			//AudioInitPeriod
@@ -1083,7 +1080,12 @@ namespace AHX
 			GenerateTriangle(Triangle80, 0x80);
 			GenerateSquare(Squares);
 			GenerateWhiteNoise(WhiteNoiseBig, 0x280 * 3);
-			GenerateFilterWaveforms(Triangle04, LowPasses, HighPasses);
+			GenerateFilterWaveforms(
+							Triangle04.Concat(Triangle08).Concat(Triangle10).Concat(Triangle20).Concat(Triangle40).Concat(Triangle80)
+					.Concat(Sawtooth04).Concat(Sawtooth08).Concat(Sawtooth10).Concat(Sawtooth20).Concat(Sawtooth40).Concat(Sawtooth80)
+					.Concat(Squares).Concat(WhiteNoiseBig)
+					.ToArray()
+				, LowPasses, HighPasses);
 		}
 
 		private static void clip(ref float x)
