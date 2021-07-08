@@ -20,7 +20,7 @@ namespace AHXcs
 				{
 					player.InitSubsong(0);
 
-					for (int i = 0; i <30; i++)
+					for (int i = 0; i < 25; i++)
 						player.NextPosition();
 
 					output = new AHXWaveOut();

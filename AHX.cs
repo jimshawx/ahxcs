@@ -5,81 +5,82 @@ using System.Text;
 
 namespace AHX
 {
-	public class AHXPListEntry
-	{
-		public int Note;
-		public int Fixed;
-		public int Waveform;
-		public int[] FX = new int[2], FXParam = new int[2];
-	}
-
-	public class AHXPList
-	{
-		public int Speed, Length;
-		public AHXPListEntry[] Entries;
-	}
-
-	public class AHXEnvelope
-	{
-		public int aFrames, aVolume;
-		public int dFrames, dVolume;
-		public int sFrames;
-		public int rFrames, rVolume;
-	}
-
-	public class AHXInstrument
-	{
-		public string Name;
-		public int Volume;          // 0..64
-		public int WaveLength;      // 0..5 (shifts)
-		public AHXEnvelope Envelope = new AHXEnvelope();
-		public int FilterLowerLimit, FilterUpperLimit, FilterSpeed;
-		public int SquareLowerLimit, SquareUpperLimit, SquareSpeed;
-		public int VibratoDelay, VibratoDepth, VibratoSpeed;
-		public int HardCutRelease, HardCutReleaseFrames;
-		public AHXPList PList = new AHXPList();
-	}
-
-	public class AHXPosition
-	{
-		public int[] Track = new int[4];
-		public int[] Transpose = new int[4];
-	}
-
-	public class AHXStep
-	{
-		public int Note, Instrument, FX, FXParam;
-	}
-
-	public class AHXSong
-	{
-		public string Name;
-		public int Restart, PositionNr, TrackLength, TrackNr, InstrumentNr, SubsongNr;
-		public int Revision, SpeedMultiplier;
-		public AHXPosition[] Positions;
-		public AHXStep[][] Tracks;
-		public AHXInstrument[] Instruments;
-		public int[] Subsongs;
-
-		public AHXSong()
-		{
-			Restart = PositionNr = TrackLength = TrackNr = InstrumentNr = SubsongNr = 0;
-			Name = null;
-			Positions = null;
-			Tracks = null;
-			Instruments = null;
-			Subsongs = null;
-		}
-	}
-
 	// AHXPlayer ///////////////////////////////////////////////////////////////////////////////////////////////
 
 	public class AHXPlayer : IDisposable
 	{
+		public class AHXPListEntry
+		{
+			public int Note;
+			public int Fixed;
+			public int Waveform;
+			public int[] FX = new int[2], FXParam = new int[2];
+		}
+
+		public class AHXPList
+		{
+			public int Speed, Length;
+			public AHXPListEntry[] Entries;
+		}
+
+		public class AHXEnvelope
+		{
+			public int aFrames, aVolume;
+			public int dFrames, dVolume;
+			public int sFrames;
+			public int rFrames, rVolume;
+		}
+
+		public class AHXInstrument
+		{
+			public string Name;
+			public int Volume; // 0..64
+			public int WaveLength; // 0..5 (shifts)
+			public AHXEnvelope Envelope = new AHXEnvelope();
+			public int FilterLowerLimit, FilterUpperLimit, FilterSpeed;
+			public int SquareLowerLimit, SquareUpperLimit, SquareSpeed;
+			public int VibratoDelay, VibratoDepth, VibratoSpeed;
+			public int HardCutRelease, HardCutReleaseFrames;
+			public AHXPList PList = new AHXPList();
+		}
+
+		public class AHXPosition
+		{
+			public int[] Track = new int[4];
+			public int[] Transpose = new int[4];
+		}
+
+		public class AHXStep
+		{
+			public int Note, Instrument, FX, FXParam;
+		}
+
+		public class AHXSong
+		{
+			public string Name;
+			public int Restart, PositionNr, TrackLength, TrackNr, InstrumentNr, SubsongNr;
+			public int Revision, SpeedMultiplier;
+			public AHXPosition[] Positions;
+			public AHXStep[][] Tracks;
+			public AHXInstrument[] Instruments;
+			public int[] Subsongs;
+
+			public AHXSong()
+			{
+				Restart = PositionNr = TrackLength = TrackNr = InstrumentNr = SubsongNr = 0;
+				Name = null;
+				Positions = null;
+				Tracks = null;
+				Instruments = null;
+				Subsongs = null;
+			}
+		}
+
 		public int PlayingTime;
 		public AHXSong Song;
 
-		public AHXWaves Waves; int OurWaves;
+		public AHXWaves Waves;
+		int OurWaves;
 		public AHXVoice[] Voices = new AHXVoice[4];
 
 		public int StepWaitFrames, GetNewPosition, SongEndReached, TimingValue;
@@ -93,10 +94,10 @@ namespace AHX
 
 		private static int[] VibratoTable =
 		{
-			0,24,49,74,97,120,141,161,180,197,212,224,235,244,250,253,255,
-			253,250,244,235,224,212,197,180,161,141,120,97,74,49,24,
-			0,-24,-49,-74,-97,-120,-141,-161,-180,-197,-212,-224,-235,-244,-250,-253,-255,
-			-253,-250,-244,-235,-224,-212,-197,-180,-161,-141,-120,-97,-74,-49,-24
+			0, 24, 49, 74, 97, 120, 141, 161, 180, 197, 212, 224, 235, 244, 250, 253, 255,
+			253, 250, 244, 235, 224, 212, 197, 180, 161, 141, 120, 97, 74, 49, 24,
+			0, -24, -49, -74, -97, -120, -141, -161, -180, -197, -212, -224, -235, -244, -250, -253, -255,
+			-253, -250, -244, -235, -224, -212, -197, -180, -161, -141, -120, -97, -74, -49, -24
 		};
 
 		private static int[] PeriodTable =
@@ -123,6 +124,7 @@ namespace AHX
 				OurWaves = 1;
 				this.Waves = new AHXWaves();
 			}
+
 			WaveformTab[0] = this.Waves.Triangle04;
 			WaveformTab[1] = this.Waves.Sawtooth04;
 			WaveformTab[3] = this.Waves.WhiteNoiseBig;
@@ -145,6 +147,7 @@ namespace AHX
 				s.Append((char)sb[ptr++]);
 			name = s.ToString();
 		}
+
 		private int strlen(byte[] sb, int ptr)
 		{
 			int sptr = ptr;
@@ -196,10 +199,9 @@ namespace AHX
 				{
 					if (SBPtr > SongLength) return 0;
 					Song.Positions[i].Track[j] = SongBuffer[SBPtr++];
-					Song.Positions[i].Transpose[j] = SongBuffer[SBPtr++];
+					Song.Positions[i].Transpose[j] = (sbyte)SongBuffer[SBPtr++];
 				}
 			}
-
 
 			// Tracks ////////////////////////////////////////////
 			int MaxTrack = Song.TrackNr;
@@ -216,6 +218,7 @@ namespace AHX
 						Song.Tracks[i][j] = new AHXStep();
 					continue;
 				}
+
 				for (int j = 0; j < Song.TrackLength; j++)
 				{
 					Song.Tracks[i][j] = new AHXStep();
@@ -275,6 +278,7 @@ namespace AHX
 					SBPtr += 4;
 				}
 			}
+
 			return 1;
 		}
 
@@ -319,11 +323,14 @@ namespace AHX
 						Voices[i].NextTrack = Song.Positions[NextPos].Track[i];
 						Voices[i].NextTranspose = Song.Positions[NextPos].Transpose[i];
 					}
+
 					GetNewPosition = 0;
 				}
+
 				for (int i = 0; i < 4; i++) ProcessStep(i);
 				StepWaitFrames = Tempo;
 			}
+
 			//DoFrameStuff
 			for (int i = 0; i < 4; i++) ProcessFrame(i);
 			PlayingTime++;
@@ -339,6 +346,7 @@ namespace AHX
 						PatternBreak = 1;
 					}
 				}
+
 				if (PatternBreak != 0)
 				{
 					PatternBreak = 0;
@@ -351,9 +359,11 @@ namespace AHX
 						SongEndReached = 1;
 						PosNr = Song.Restart;
 					}
+
 					GetNewPosition = 1;
 				}
 			}
+
 			//RemainPosition
 			for (int a = 0; a < 4; a++) SetAudio(a);
 		}
@@ -418,6 +428,7 @@ namespace AHX
 									Voices[v].HardCutRelease = 0;
 								}
 							}
+
 							break;
 						case 0xd: // Note Delay
 							if (Voices[v].NoteDelayOn != 0)
@@ -436,13 +447,16 @@ namespace AHX
 									}
 								}
 							}
+
 							break;
 					}
+
 					break;
 				case 0xf: // Speed
 					Tempo = FXParam;
 					break;
 			}
+
 			if (Instrument != 0)
 			{
 				Voices[v].PerfSubVolume = 0x40;
@@ -467,7 +481,13 @@ namespace AHX
 				Voices[v].SquareWait = Voices[v].SquareOn = 0;
 				int SquareLower = Voices[v].Instrument.SquareLowerLimit >> (5 - Voices[v].WaveLength);
 				int SquareUpper = Voices[v].Instrument.SquareUpperLimit >> (5 - Voices[v].WaveLength);
-				if (SquareUpper < SquareLower) { int t = SquareUpper; SquareUpper = SquareLower; SquareLower = t; }
+				if (SquareUpper < SquareLower)
+				{
+					int t = SquareUpper;
+					SquareUpper = SquareLower;
+					SquareLower = t;
+				}
+
 				Voices[v].SquareUpperLimit = SquareUpper;
 				Voices[v].SquareLowerLimit = SquareLower;
 				//InitFilter
@@ -481,7 +501,13 @@ namespace AHX
 				Voices[v].FilterSpeed = d6;
 				d3 &= ~0x80;
 				d4 &= ~0x80;
-				if (d3 > d4) { int t = d3; d3 = d4; d4 = t; }
+				if (d3 > d4)
+				{
+					int t = d3;
+					d3 = d4;
+					d4 = t;
+				}
+
 				Voices[v].FilterUpperLimit = d4;
 				Voices[v].FilterLowerLimit = d3;
 				Voices[v].FilterPos = 32;
@@ -490,6 +516,7 @@ namespace AHX
 				Voices[v].PerfSpeed = Voices[v].Instrument.PList.Speed;
 				Voices[v].PerfList = Voices[v].Instrument.PList;
 			}
+
 			//NoInstrument
 			Voices[v].PeriodSlideOn = 0;
 
@@ -513,6 +540,7 @@ namespace AHX
 						Neue = Alte + Voices[v].PeriodSlidePeriod;
 						if (Neue != 0) Voices[v].PeriodSlideLimit = -Alte;
 					}
+
 					Voices[v].PeriodSlideOn = 1;
 					Voices[v].PeriodSlideWithLimit = 1;
 					goto NoNote;
@@ -524,7 +552,8 @@ namespace AHX
 				Voices[v].TrackPeriod = Note;
 				Voices[v].PlantPeriod = 1;
 			}
-		NoNote:
+
+			NoNote:
 			switch (FX)
 			{
 				case 0x1: // Portamento up (Period slide down)
@@ -544,7 +573,8 @@ namespace AHX
 					{
 						FXParam -= 0x50;
 						if (FXParam <= 0x40)
-							for (int i = 0; i < 4; i++) Voices[i].TrackMasterVolume = FXParam;
+							for (int i = 0; i < 4; i++)
+								Voices[i].TrackMasterVolume = FXParam;
 						else
 						{
 							FXParam -= 0xa0 - 0x50;
@@ -552,6 +582,7 @@ namespace AHX
 								Voices[v].TrackMasterVolume = FXParam;
 						}
 					}
+
 					break;
 				case 0xe: // Enhanced commands
 					switch (FXParam >> 4)
@@ -576,6 +607,7 @@ namespace AHX
 							if (Voices[v].NoteMaxVolume < 0) Voices[v].NoteMaxVolume = 0;
 							break;
 					}
+
 					break;
 			}
 		}
@@ -589,6 +621,7 @@ namespace AHX
 				if (Voices[v].NoteDelayWait <= 0) ProcessStep(v);
 				else Voices[v].NoteDelayWait--;
 			}
+
 			if (Voices[v].HardCut != 0)
 			{
 				int NextInstrument;
@@ -607,6 +640,7 @@ namespace AHX
 					else Voices[v].HardCut = 0;
 				}
 			}
+
 			if (Voices[v].NoteCutOn != 0)
 			{
 				if (Voices[v].NoteCutWait <= 0)
@@ -622,6 +656,7 @@ namespace AHX
 				}
 				else Voices[v].NoteCutWait--;
 			}
+
 			//adsrEnvelope
 			if (Voices[v].ADSR.aFrames != 0)
 			{
@@ -642,6 +677,7 @@ namespace AHX
 				Voices[v].ADSRVolume += Voices[v].ADSR.rVolume; // Delta
 				if (--Voices[v].ADSR.rFrames <= 0) Voices[v].ADSRVolume = Voices[v].Instrument.Envelope.rVolume << 8;
 			}
+
 			//VolumeSlide
 			Voices[v].NoteMaxVolume = Voices[v].NoteMaxVolume + Voices[v].VolumeSlideUp - Voices[v].VolumeSlideDown;
 			if (Voices[v].NoteMaxVolume < 0) Voices[v].NoteMaxVolume = 0;
@@ -669,6 +705,7 @@ namespace AHX
 					Voices[v].PlantPeriod = 1;
 				}
 			}
+
 			//Vibrato
 			if (Voices[v].VibratoDepth != 0)
 			{
@@ -680,6 +717,7 @@ namespace AHX
 				}
 				else Voices[v].VibratoDelay--;
 			}
+
 			//PList
 			if (Voices[v].Instrument != null && Voices[v].PerfCurrent < Voices[v].Instrument.PList.Length)
 			{
@@ -693,6 +731,7 @@ namespace AHX
 						Voices[v].NewWaveform = 1;
 						Voices[v].PeriodPerfSlideSpeed = Voices[v].PeriodPerfSlidePeriod = 0;
 					}
+
 					//Holdwave
 					Voices[v].PeriodPerfSlideOn = 0;
 					for (int i = 0; i < 2; i++) PListCommandParse(v, Voices[v].PerfList.Entries[Cur].FX[i], Voices[v].PerfList.Entries[Cur].FXParam[i]);
@@ -710,12 +749,14 @@ namespace AHX
 				if (Voices[v].PerfWait != 0) Voices[v].PerfWait--;
 				else Voices[v].PeriodPerfSlideSpeed = 0;
 			}
+
 			//PerfPortamento
 			if (Voices[v].PeriodPerfSlideOn != 0)
 			{
 				Voices[v].PeriodPerfSlidePeriod -= Voices[v].PeriodPerfSlideSpeed;
 				if (Voices[v].PeriodPerfSlidePeriod != 0) Voices[v].PlantPeriod = 1;
 			}
+
 			if (Voices[v].Waveform == 3 - 1 && Voices[v].SquareOn != 0)
 			{
 				if (--Voices[v].SquareWait <= 0)
@@ -737,6 +778,7 @@ namespace AHX
 							Voices[v].SquareSign = -1;
 						}
 					}
+
 					//NoSquareInit
 					if (d1 == d3 || d2 == d3)
 					{
@@ -749,12 +791,14 @@ namespace AHX
 							Voices[v].SquareSign = -Voices[v].SquareSign;
 						}
 					}
+
 					d3 += Voices[v].SquareSign;
 					Voices[v].SquarePos = d3;
 					Voices[v].PlantSquare = 1;
 					Voices[v].SquareWait = Voices[v].Instrument.SquareSpeed;
 				}
 			}
+
 			if (Voices[v].FilterOn != 0 && --Voices[v].FilterWait <= 0)
 			{
 				int d1 = Voices[v].FilterLowerLimit;
@@ -774,6 +818,7 @@ namespace AHX
 						Voices[v].FilterSign = -1;
 					}
 				}
+
 				//NoFilterInit
 				int FMax = (Voices[v].FilterSpeed < 3) ? (5 - Voices[v].FilterSpeed) : 1;
 				for (int i = 0; i < FMax; i++)
@@ -789,13 +834,16 @@ namespace AHX
 							Voices[v].FilterSign = -Voices[v].FilterSign;
 						}
 					}
+
 					d3 += Voices[v].FilterSign;
 				}
+
 				Voices[v].FilterPos = d3;
 				Voices[v].NewWaveform = 1;
 				Voices[v].FilterWait = Voices[v].FilterSpeed - 3;
 				if (Voices[v].FilterWait < 1) Voices[v].FilterWait = 1;
 			}
+
 			if (Voices[v].Waveform == 3 - 1 || Voices[v].PlantSquare != 0)
 			{
 				//CalcSquare
@@ -807,6 +855,7 @@ namespace AHX
 					X = 0x40 - X;
 					Voices[v].SquareReverse = 1;
 				}
+
 				//OkDownSquare
 				if (--X != 0) SquarePtr += X << 7;
 				int Delta = 32 >> Voices[v].WaveLength;
@@ -816,10 +865,12 @@ namespace AHX
 					Voices[v].SquareTempBuffer[i] = Waves.WaveBuffer[SquarePtr];
 					SquarePtr += Delta;
 				}
+
 				Voices[v].NewWaveform = 1;
 				Voices[v].Waveform = 3 - 1;
 				Voices[v].PlantSquare = 0;
 			}
+
 			if (Voices[v].Waveform == 4 - 1) Voices[v].NewWaveform = 1;
 
 			if (Voices[v].NewWaveform != 0)
@@ -840,7 +891,7 @@ namespace AHX
 					if (Voices[v].Waveform < 3 - 1)
 					{
 						//GetWLWaveformlor2
-						int[] Offsets = { 0x00, 0x04, 0x04 + 0x08, 0x04 + 0x08 + 0x10, 0x04 + 0x08 + 0x10 + 0x20, 0x04 + 0x08 + 0x10 + 0x20 + 0x40 };
+						int[] Offsets = {0x00, 0x04, 0x04 + 0x08, 0x04 + 0x08 + 0x10, 0x04 + 0x08 + 0x10 + 0x20, 0x04 + 0x08 + 0x10 + 0x20 + 0x40};
 						AudioSource += Offsets[Voices[v].WaveLength];
 					}
 
@@ -856,6 +907,7 @@ namespace AHX
 					Voices[v].AudioSource = Waves.OffsetToWave(AudioSource);
 				}
 			}
+
 			//StillHoldWaveform
 			//AudioInitPeriod
 			Voices[v].AudioPeriod = Voices[v].InstrPeriod;
@@ -885,6 +937,7 @@ namespace AHX
 				Voices[v].PlantPeriod = 0;
 				Voices[v].VoicePeriod = Voices[v].AudioPeriod;
 			}
+
 			if (Voices[v].NewWaveform != 0)
 			{
 				if (Voices[v].Waveform == 4 - 1)
@@ -925,8 +978,10 @@ namespace AHX
 							Voices[v].IgnoreFilter = 0;
 						}
 						else Voices[v].FilterPos = FXParam;
+
 						Voices[v].NewWaveform = 1;
 					}
+
 					break;
 				case 1:
 					Voices[v].PeriodPerfSlideSpeed = FXParam;
@@ -942,6 +997,7 @@ namespace AHX
 						Voices[v].SquarePos = FXParam >> (5 - Voices[v].WaveLength);
 					}
 					else Voices[v].IgnoreSquare = 0;
+
 					break;
 				case 4: // Start/Stop Modulation
 					if (Song.Revision == 0 || FXParam == 0)
@@ -957,6 +1013,7 @@ namespace AHX
 							Voices[v].SquareSign = 1;
 							if ((FXParam & 0x0f) == 0x0f) Voices[v].SquareSign = -1;
 						}
+
 						if ((FXParam & 0xf0) != 0)
 						{
 							Voices[v].FilterInit = (Voices[v].FilterOn ^= 1);
@@ -964,6 +1021,7 @@ namespace AHX
 							if ((FXParam & 0xf0) == 0xf0) Voices[v].FilterSign = -1;
 						}
 					}
+
 					break;
 				case 5: // Jump to Step [xx]
 					Voices[v].PerfCurrent = FXParam;
@@ -974,12 +1032,13 @@ namespace AHX
 						if ((FXParam -= 0x50) >= 0)
 						{
 							if (FXParam <= 0x40) Voices[v].PerfSubVolume = FXParam;
-							else
-								if ((FXParam -= 0xa0 - 0x50) >= 0)
-								if (FXParam <= 0x40) Voices[v].TrackMasterVolume = FXParam;
+							else if ((FXParam -= 0xa0 - 0x50) >= 0)
+								if (FXParam <= 0x40)
+									Voices[v].TrackMasterVolume = FXParam;
 						}
 					}
 					else Voices[v].NoteMaxVolume = FXParam;
+
 					break;
 				case 7: // set speed
 					Voices[v].PerfSpeed = Voices[v].PerfWait = FXParam;
@@ -992,367 +1051,371 @@ namespace AHX
 			if (Voice < 0 || Voice > 3) return;
 			Voices[Voice].TrackOn = OnOff;
 		}
-	}
-	// AHXVoice ////////////////////////////////////////////////////////////////////////////////////////////////
-	public class AHXVoice
-	{
-		// Read those variables for mixing!
-		public int VoiceVolume, VoicePeriod;
-		public sbyte[] VoiceBuffer = new sbyte[0x281]; // for oversampling optimization!
 
-		public int Track, Transpose;
-		public int NextTrack, NextTranspose;
-		public int ADSRVolume; // fixed point 8:8
-		public AHXEnvelope ADSR = new AHXEnvelope(); // frames/delta fixed 8:8
-		public AHXInstrument Instrument; // current instrument
-		public int InstrPeriod, TrackPeriod, VibratoPeriod;
-		public int NoteMaxVolume, PerfSubVolume, TrackMasterVolume;
-		public int NewWaveform, Waveform, PlantSquare, PlantPeriod, IgnoreSquare;
-		public int TrackOn, FixedNote;
-		public int VolumeSlideUp, VolumeSlideDown;
-		public int HardCut, HardCutRelease, HardCutReleaseF;
-		public int PeriodSlideSpeed, PeriodSlidePeriod, PeriodSlideLimit, PeriodSlideOn, PeriodSlideWithLimit;
-		public int PeriodPerfSlideSpeed, PeriodPerfSlidePeriod, PeriodPerfSlideOn;
-		public int VibratoDelay, VibratoCurrent, VibratoDepth, VibratoSpeed;
-		public int SquareOn, SquareInit, SquareWait, SquareLowerLimit, SquareUpperLimit, SquarePos, SquareSign, SquareSlidingIn, SquareReverse;
-		public int FilterOn, FilterInit, FilterWait, FilterLowerLimit, FilterUpperLimit, FilterPos, FilterSign, FilterSpeed, FilterSlidingIn, IgnoreFilter;
-		public int PerfCurrent, PerfSpeed, PerfWait;
-		public int WaveLength;
-		public AHXPList PerfList;
-		public int NoteDelayWait, NoteDelayOn, NoteCutWait, NoteCutOn;
-		public sbyte[] AudioPointer;
-		public Memory<sbyte> AudioSource;
-		public int AudioPeriod, AudioVolume;
-		public sbyte[] SquareTempBuffer = new sbyte[0x80];
-
-		public AHXVoice()
+		// AHXVoice ////////////////////////////////////////////////////////////////////////////////////////////////
+		public class AHXVoice
 		{
-			Init();
-		}
+			// Read those variables for mixing!
+			public int VoiceVolume, VoicePeriod;
+			public sbyte[] VoiceBuffer = new sbyte[0x281]; // for oversampling optimization!
 
-		public void Init()
-		{
-			//todo: just had new() called, so it should all be blank anyway
-			//memset(this, 0, sizeof(AHXVoice));
-			//memset(VoiceBuffer, 0, 0x281);
-			TrackOn = 1;
-			TrackMasterVolume = 0x40;
-		}
+			public int Track, Transpose;
+			public int NextTrack, NextTranspose;
+			public int ADSRVolume; // fixed point 8:8
+			public AHXEnvelope ADSR = new AHXEnvelope(); // frames/delta fixed 8:8
+			public AHXInstrument Instrument; // current instrument
+			public int InstrPeriod, TrackPeriod, VibratoPeriod;
+			public int NoteMaxVolume, PerfSubVolume, TrackMasterVolume;
+			public int NewWaveform, Waveform, PlantSquare, PlantPeriod, IgnoreSquare;
+			public int TrackOn, FixedNote;
+			public int VolumeSlideUp, VolumeSlideDown;
+			public int HardCut, HardCutRelease, HardCutReleaseF;
+			public int PeriodSlideSpeed, PeriodSlidePeriod, PeriodSlideLimit, PeriodSlideOn, PeriodSlideWithLimit;
+			public int PeriodPerfSlideSpeed, PeriodPerfSlidePeriod, PeriodPerfSlideOn;
+			public int VibratoDelay, VibratoCurrent, VibratoDepth, VibratoSpeed;
+			public int SquareOn, SquareInit, SquareWait, SquareLowerLimit, SquareUpperLimit, SquarePos, SquareSign, SquareSlidingIn, SquareReverse;
+			public int FilterOn, FilterInit, FilterWait, FilterLowerLimit, FilterUpperLimit, FilterPos, FilterSign, FilterSpeed, FilterSlidingIn, IgnoreFilter;
+			public int PerfCurrent, PerfSpeed, PerfWait;
+			public int WaveLength;
+			public AHXPList PerfList;
+			public int NoteDelayWait, NoteDelayOn, NoteCutWait, NoteCutOn;
+			public sbyte[] AudioPointer;
+			public Memory<sbyte> AudioSource;
+			public int AudioPeriod, AudioVolume;
+			public sbyte[] SquareTempBuffer = new sbyte[0x80];
 
-		public void CalcADSR()
-		{
-			ADSR.aFrames = Instrument.Envelope.aFrames;
-			ADSR.aVolume = Instrument.Envelope.aVolume * 256 / ADSR.aFrames;
-			ADSR.dFrames = Instrument.Envelope.dFrames;
-			ADSR.dVolume = (Instrument.Envelope.dVolume - Instrument.Envelope.aVolume) * 256 / ADSR.dFrames;
-			ADSR.sFrames = Instrument.Envelope.sFrames;
-			ADSR.rFrames = Instrument.Envelope.rFrames;
-			ADSR.rVolume = (Instrument.Envelope.rVolume - Instrument.Envelope.dVolume) * 256 / ADSR.rFrames;
-		}
-
-	}
-	// AHXWaves ////////////////////////////////////////////////////////////////////////////////////////////////
-	public class AHXWaves
-	{
-		//public sbyte[] LowPasses = new sbyte[(0xfc + 0xfc + 0x80 * 0x1f + 0x80 + 3 * 0x280) * 31];
-		//public sbyte[] Triangle04 = new sbyte[0x04], Triangle08 = new sbyte[0x08], Triangle10 = new sbyte[0x10], Triangle20 = new sbyte[0x20], Triangle40 = new sbyte[0x40], Triangle80 = new sbyte[0x80];
-		//public sbyte[] Sawtooth04 = new sbyte[0x04], Sawtooth08 = new sbyte[0x08], Sawtooth10 = new sbyte[0x10], Sawtooth20 = new sbyte[0x20], Sawtooth40 = new sbyte[0x40], Sawtooth80 = new sbyte[0x80];
-		//public sbyte[] Squares = new sbyte[0x80 * 0x20];
-		//public sbyte[] WhiteNoiseBig = new sbyte[0x280 * 3];
-		//public sbyte[] HighPasses = new sbyte[(0xfc + 0xfc + 0x80 * 0x1f + 0x80 + 3 * 0x280) * 31];
-
-		public sbyte[] WaveBuffer = new sbyte[TotalSize];
-
-		private const int offLowPasses = 0;
-		private const int offTriangle04 = ((0xfc + 0xfc + 0x80 * 0x1f + 0x80 + 3 * 0x280) * 31);
-		private const int offTriangle08 = ((0xfc + 0xfc + 0x80 * 0x1f + 0x80 + 3 * 0x280) * 31) + 4;
-		private const int offTriangle10 = ((0xfc + 0xfc + 0x80 * 0x1f + 0x80 + 3 * 0x280) * 31) + 4 + 8;
-		private const int offTriangle20 = ((0xfc + 0xfc + 0x80 * 0x1f + 0x80 + 3 * 0x280) * 31) + 4 + 8 + 16;
-		private const int offTriangle40 = ((0xfc + 0xfc + 0x80 * 0x1f + 0x80 + 3 * 0x280) * 31) + 4 + 8 + 16 + 32;
-		private const int offTriangle80 = ((0xfc + 0xfc + 0x80 * 0x1f + 0x80 + 3 * 0x280) * 31) + 4 + 8 + 16 + 32 + 64;
-		private const int offSawtooth04 = ((0xfc + 0xfc + 0x80 * 0x1f + 0x80 + 3 * 0x280) * 31) + 4 + 8 + 16 + 32 + 64 + 128;
-		private const int offSawtooth08 = ((0xfc + 0xfc + 0x80 * 0x1f + 0x80 + 3 * 0x280) * 31) + 4 + 8 + 16 + 32 + 64 + 128 + 4;
-		private const int offSawtooth10 = ((0xfc + 0xfc + 0x80 * 0x1f + 0x80 + 3 * 0x280) * 31) + 4 + 8 + 16 + 32 + 64 + 128 + 4 + 8;
-		private const int offSawtooth20 = ((0xfc + 0xfc + 0x80 * 0x1f + 0x80 + 3 * 0x280) * 31) + 4 + 8 + 16 + 32 + 64 + 128 + 4 + 8 + 16;
-		private const int offSawtooth40 = ((0xfc + 0xfc + 0x80 * 0x1f + 0x80 + 3 * 0x280) * 31) + 4 + 8 + 16 + 32 + 64 + 128 + 4 + 8 + 16 + 32;
-		private const int offSawtooth80 = ((0xfc + 0xfc + 0x80 * 0x1f + 0x80 + 3 * 0x280) * 31) + 4 + 8 + 16 + 32 + 64 + 128 + 4 + 8 + 16 + 32 + 64;
-		public const int offSquares = ((0xfc + 0xfc + 0x80 * 0x1f + 0x80 + 3 * 0x280) * 31) + 4 + 8 + 16 + 32 + 64 + 128 + 4 + 8 + 16 + 32 + 64 + 128;
-		private const int offWhiteNoiseBig = ((0xfc + 0xfc + 0x80 * 0x1f + 0x80 + 3 * 0x280) * 31) + 4 + 8 + 16 + 32 + 64 + 128 + 4 + 8 + 16 + 32 + 64 + 128 + (0x80 * 0x20);
-		private const int offHighPasses = ((0xfc + 0xfc + 0x80 * 0x1f + 0x80 + 3 * 0x280) * 31) + 4 + 8 + 16 + 32 + 64 + 128 + 4 + 8 + 16 + 32 + 64 + 128 + (0x80 * 0x20) + (0x280 * 3);
-		private const int TotalSize = ((0xfc + 0xfc + 0x80 * 0x1f + 0x80 + 3 * 0x280) * 31) + 4 + 8 + 16 + 32 + 64 + 128 + 4 + 8 + 16 + 32 + 64 + 128 + (0x80 * 0x20) + (0x280 * 3) + ((0xfc + 0xfc + 0x80 * 0x1f + 0x80 + 3 * 0x280) * 31);
-
-		public Memory<sbyte> LowPasses;
-		public Memory<sbyte> Triangle04;
-		public Memory<sbyte> Triangle08;
-		public Memory<sbyte> Triangle10;
-		public Memory<sbyte> Triangle20;
-		public Memory<sbyte> Triangle40;
-		public Memory<sbyte> Triangle80;
-		public Memory<sbyte> Sawtooth04;
-		public Memory<sbyte> Sawtooth08;
-		public Memory<sbyte> Sawtooth10;
-		public Memory<sbyte> Sawtooth20;
-		public Memory<sbyte> Sawtooth40;
-		public Memory<sbyte> Sawtooth80;
-		public Memory<sbyte> Squares;
-		public Memory<sbyte> WhiteNoiseBig;
-		public Memory<sbyte> HighPasses;
-
-		public AHXWaves()
-		{
-			LowPasses = new Memory<sbyte>(WaveBuffer, 0, offTriangle04);
-			Triangle04 = new Memory<sbyte>(WaveBuffer, offTriangle04, offTriangle08 - offTriangle04);
-			Triangle08 = new Memory<sbyte>(WaveBuffer, offTriangle08, offTriangle10 - offTriangle04);
-			Triangle10 = new Memory<sbyte>(WaveBuffer, offTriangle10, offTriangle20 - offTriangle10);
-			Triangle20 = new Memory<sbyte>(WaveBuffer, offTriangle20, offTriangle40 - offTriangle20);
-			Triangle40 = new Memory<sbyte>(WaveBuffer, offTriangle40, offTriangle80 - offTriangle40);
-			Triangle80 = new Memory<sbyte>(WaveBuffer, offTriangle80, offSawtooth04 - offTriangle80);
-			Sawtooth04 = new Memory<sbyte>(WaveBuffer, offSawtooth04, offSawtooth08 - offSawtooth04);
-			Sawtooth08 = new Memory<sbyte>(WaveBuffer, offSawtooth08, offSawtooth10 - offSawtooth08);
-			Sawtooth10 = new Memory<sbyte>(WaveBuffer, offSawtooth10, offSawtooth20 - offSawtooth10);
-			Sawtooth20 = new Memory<sbyte>(WaveBuffer, offSawtooth20, offSawtooth40 - offSawtooth20);
-			Sawtooth40 = new Memory<sbyte>(WaveBuffer, offSawtooth40, offSawtooth80 - offSawtooth40);
-			Sawtooth80 = new Memory<sbyte>(WaveBuffer, offSawtooth80, offSquares - offSawtooth80);
-			Squares = new Memory<sbyte>(WaveBuffer, offSquares, offWhiteNoiseBig - offSquares);
-			WhiteNoiseBig = new Memory<sbyte>(WaveBuffer, offWhiteNoiseBig, offHighPasses - offWhiteNoiseBig);
-			HighPasses = new Memory<sbyte>(WaveBuffer, offHighPasses, WaveBuffer.Length - offHighPasses);
-
-			//not strictly necessary, it will work itself out, however these spans will be the expected size and not all of the remaining array.
-			waveCache.Add(0, LowPasses);
-			waveCache.Add(offTriangle04, Triangle04);
-			waveCache.Add(offTriangle08, Triangle08);
-			waveCache.Add(offTriangle10, Triangle10);
-			waveCache.Add(offTriangle20, Triangle20);
-			waveCache.Add(offTriangle40, Triangle40);
-			waveCache.Add(offTriangle80, Triangle80);
-			waveCache.Add(offSawtooth04, Sawtooth04);
-			waveCache.Add(offSawtooth08, Sawtooth08);
-			waveCache.Add(offSawtooth10, Sawtooth10);
-			waveCache.Add(offSawtooth20, Sawtooth20);
-			waveCache.Add(offSawtooth40, Sawtooth40);
-			waveCache.Add(offSawtooth80, Sawtooth80);
-			waveCache.Add(offSquares, Squares);
-			waveCache.Add(offWhiteNoiseBig, WhiteNoiseBig);
-			waveCache.Add(offHighPasses, HighPasses);
-
-			Generate();
-		}
-
-		private void Generate()
-		{
-			GenerateSawtooth(Sawtooth04.Span, 0x04);
-			GenerateSawtooth(Sawtooth08.Span, 0x08);
-			GenerateSawtooth(Sawtooth10.Span, 0x10);
-			GenerateSawtooth(Sawtooth20.Span, 0x20);
-			GenerateSawtooth(Sawtooth40.Span, 0x40);
-			GenerateSawtooth(Sawtooth80.Span, 0x80);
-			GenerateTriangle(Triangle04.Span, 0x04);
-			GenerateTriangle(Triangle08.Span, 0x08);
-			GenerateTriangle(Triangle10.Span, 0x10);
-			GenerateTriangle(Triangle20.Span, 0x20);
-			GenerateTriangle(Triangle40.Span, 0x40);
-			GenerateTriangle(Triangle80.Span, 0x80);
-			GenerateSquare(Squares.Span);
-			GenerateWhiteNoise(WhiteNoiseBig.Span, 0x280 * 3);
-			GenerateFilterWaveforms(new Span<sbyte>(WaveBuffer, offTriangle04, offHighPasses - offTriangle04), LowPasses.Span, HighPasses.Span);
-		}
-
-		public int WaveToOffset(Memory<sbyte> wave)
-		{
-			if (wave.Equals(LowPasses)) return offLowPasses;
-			if (wave.Equals(Triangle04)) return offTriangle04;
-			if (wave.Equals(Triangle08)) return offTriangle08;
-			if (wave.Equals(Triangle10)) return offTriangle10;
-			if (wave.Equals(Triangle20)) return offTriangle20;
-			if (wave.Equals(Triangle40)) return offTriangle40;
-			if (wave.Equals(Triangle80)) return offTriangle80;
-			if (wave.Equals(Sawtooth04)) return offSawtooth04;
-			if (wave.Equals(Sawtooth08)) return offSawtooth08;
-			if (wave.Equals(Sawtooth10)) return offSawtooth10;
-			if (wave.Equals(Sawtooth20)) return offSawtooth20;
-			if (wave.Equals(Sawtooth40)) return offSawtooth40;
-			if (wave.Equals(Sawtooth80)) return offSawtooth80;
-			if (wave.Equals(Squares)) return offSquares;
-			if (wave.Equals(WhiteNoiseBig)) return offWhiteNoiseBig;
-			if (wave.Equals(HighPasses)) return offHighPasses;
-			throw new ArgumentOutOfRangeException();
-		}
-
-		private readonly Dictionary<int, Memory<sbyte>> waveCache = new Dictionary<int, Memory<sbyte>>();
-		public Memory<sbyte> OffsetToWave(int offset)
-		{
-			if (waveCache.TryGetValue(offset, out var wave))
-				return wave;
-			return waveCache[offset] = new Memory<sbyte>(WaveBuffer, offset, WaveBuffer.Length - offset);
-		}
-
-		private static void clip(ref float x)
-		{
-			if (x > 127.0f)
+			public AHXVoice()
 			{
-				x = 127.0f;
-				return;
+				Init();
 			}
 
-			if (x < -128.0f)
+			public void Init()
 			{
-				x = -128.0f;
-				return;
+				//todo: just had new() called, so it should all be blank anyway
+				//memset(this, 0, sizeof(AHXVoice));
+				//memset(VoiceBuffer, 0, 0x281);
+				TrackOn = 1;
+				TrackMasterVolume = 0x40;
 			}
+
+			public void CalcADSR()
+			{
+				ADSR.aFrames = Instrument.Envelope.aFrames;
+				ADSR.aVolume = Instrument.Envelope.aVolume * 256 / ADSR.aFrames;
+				ADSR.dFrames = Instrument.Envelope.dFrames;
+				ADSR.dVolume = (Instrument.Envelope.dVolume - Instrument.Envelope.aVolume) * 256 / ADSR.dFrames;
+				ADSR.sFrames = Instrument.Envelope.sFrames;
+				ADSR.rFrames = Instrument.Envelope.rFrames;
+				ADSR.rVolume = (Instrument.Envelope.rVolume - Instrument.Envelope.dVolume) * 256 / ADSR.rFrames;
+			}
+
 		}
 
-		private void GenerateFilterWaveforms(Span<sbyte> Buffer, Span<sbyte> Low, Span<sbyte> High)
+		// AHXWaves ////////////////////////////////////////////////////////////////////////////////////////////////
+		public class AHXWaves
 		{
-			int[] LengthTable =  {
-				3, 7, 0xf, 0x1f, 0x3f, 0x7f, 3, 7, 0xf, 0x1f, 0x3f, 0x7f,
-				0x7f,0x7f,0x7f,0x7f,0x7f,0x7f,0x7f,0x7f,0x7f,0x7f,0x7f,0x7f,0x7f,0x7f,0x7f,0x7f,0x7f,0x7f,0x7f,0x7f,
-				0x7f,0x7f,0x7f,0x7f,0x7f,0x7f,0x7f,0x7f,0x7f,0x7f,0x7f,0x7f,
-				(0x280 * 3) - 1
-			};
+			//public sbyte[] LowPasses = new sbyte[(0xfc + 0xfc + 0x80 * 0x1f + 0x80 + 3 * 0x280) * 31];
+			//public sbyte[] Triangle04 = new sbyte[0x04], Triangle08 = new sbyte[0x08], Triangle10 = new sbyte[0x10], Triangle20 = new sbyte[0x20], Triangle40 = new sbyte[0x40], Triangle80 = new sbyte[0x80];
+			//public sbyte[] Sawtooth04 = new sbyte[0x04], Sawtooth08 = new sbyte[0x08], Sawtooth10 = new sbyte[0x10], Sawtooth20 = new sbyte[0x20], Sawtooth40 = new sbyte[0x40], Sawtooth80 = new sbyte[0x80];
+			//public sbyte[] Squares = new sbyte[0x80 * 0x20];
+			//public sbyte[] WhiteNoiseBig = new sbyte[0x280 * 3];
+			//public sbyte[] HighPasses = new sbyte[(0xfc + 0xfc + 0x80 * 0x1f + 0x80 + 3 * 0x280) * 31];
 
-			int lowHigh = 0;
-			for (int temp = 0, freq = 8; temp < 31; temp++, freq += 3)
+			public sbyte[] WaveBuffer = new sbyte[TotalSize];
+
+			private const int offLowPasses = 0;
+			private const int offTriangle04 = ((0xfc + 0xfc + 0x80 * 0x1f + 0x80 + 3 * 0x280) * 31);
+			private const int offTriangle08 = ((0xfc + 0xfc + 0x80 * 0x1f + 0x80 + 3 * 0x280) * 31) + 4;
+			private const int offTriangle10 = ((0xfc + 0xfc + 0x80 * 0x1f + 0x80 + 3 * 0x280) * 31) + 4 + 8;
+			private const int offTriangle20 = ((0xfc + 0xfc + 0x80 * 0x1f + 0x80 + 3 * 0x280) * 31) + 4 + 8 + 16;
+			private const int offTriangle40 = ((0xfc + 0xfc + 0x80 * 0x1f + 0x80 + 3 * 0x280) * 31) + 4 + 8 + 16 + 32;
+			private const int offTriangle80 = ((0xfc + 0xfc + 0x80 * 0x1f + 0x80 + 3 * 0x280) * 31) + 4 + 8 + 16 + 32 + 64;
+			private const int offSawtooth04 = ((0xfc + 0xfc + 0x80 * 0x1f + 0x80 + 3 * 0x280) * 31) + 4 + 8 + 16 + 32 + 64 + 128;
+			private const int offSawtooth08 = ((0xfc + 0xfc + 0x80 * 0x1f + 0x80 + 3 * 0x280) * 31) + 4 + 8 + 16 + 32 + 64 + 128 + 4;
+			private const int offSawtooth10 = ((0xfc + 0xfc + 0x80 * 0x1f + 0x80 + 3 * 0x280) * 31) + 4 + 8 + 16 + 32 + 64 + 128 + 4 + 8;
+			private const int offSawtooth20 = ((0xfc + 0xfc + 0x80 * 0x1f + 0x80 + 3 * 0x280) * 31) + 4 + 8 + 16 + 32 + 64 + 128 + 4 + 8 + 16;
+			private const int offSawtooth40 = ((0xfc + 0xfc + 0x80 * 0x1f + 0x80 + 3 * 0x280) * 31) + 4 + 8 + 16 + 32 + 64 + 128 + 4 + 8 + 16 + 32;
+			private const int offSawtooth80 = ((0xfc + 0xfc + 0x80 * 0x1f + 0x80 + 3 * 0x280) * 31) + 4 + 8 + 16 + 32 + 64 + 128 + 4 + 8 + 16 + 32 + 64;
+			public const int offSquares = ((0xfc + 0xfc + 0x80 * 0x1f + 0x80 + 3 * 0x280) * 31) + 4 + 8 + 16 + 32 + 64 + 128 + 4 + 8 + 16 + 32 + 64 + 128;
+			private const int offWhiteNoiseBig = ((0xfc + 0xfc + 0x80 * 0x1f + 0x80 + 3 * 0x280) * 31) + 4 + 8 + 16 + 32 + 64 + 128 + 4 + 8 + 16 + 32 + 64 + 128 + (0x80 * 0x20);
+			private const int offHighPasses = ((0xfc + 0xfc + 0x80 * 0x1f + 0x80 + 3 * 0x280) * 31) + 4 + 8 + 16 + 32 + 64 + 128 + 4 + 8 + 16 + 32 + 64 + 128 + (0x80 * 0x20) + (0x280 * 3);
+			private const int TotalSize = ((0xfc + 0xfc + 0x80 * 0x1f + 0x80 + 3 * 0x280) * 31) + 4 + 8 + 16 + 32 + 64 + 128 + 4 + 8 + 16 + 32 + 64 + 128 + (0x80 * 0x20) + (0x280 * 3) + ((0xfc + 0xfc + 0x80 * 0x1f + 0x80 + 3 * 0x280) * 31);
+
+			public Memory<sbyte> LowPasses;
+			public Memory<sbyte> Triangle04;
+			public Memory<sbyte> Triangle08;
+			public Memory<sbyte> Triangle10;
+			public Memory<sbyte> Triangle20;
+			public Memory<sbyte> Triangle40;
+			public Memory<sbyte> Triangle80;
+			public Memory<sbyte> Sawtooth04;
+			public Memory<sbyte> Sawtooth08;
+			public Memory<sbyte> Sawtooth10;
+			public Memory<sbyte> Sawtooth20;
+			public Memory<sbyte> Sawtooth40;
+			public Memory<sbyte> Sawtooth80;
+			public Memory<sbyte> Squares;
+			public Memory<sbyte> WhiteNoiseBig;
+			public Memory<sbyte> HighPasses;
+
+			public AHXWaves()
 			{
-				int a0 = 0;
-				for (int waves = 0; waves < 6 + 6 + 0x20 + 1; waves++)
+				LowPasses = new Memory<sbyte>(WaveBuffer, 0, offTriangle04);
+				Triangle04 = new Memory<sbyte>(WaveBuffer, offTriangle04, offTriangle08 - offTriangle04);
+				Triangle08 = new Memory<sbyte>(WaveBuffer, offTriangle08, offTriangle10 - offTriangle04);
+				Triangle10 = new Memory<sbyte>(WaveBuffer, offTriangle10, offTriangle20 - offTriangle10);
+				Triangle20 = new Memory<sbyte>(WaveBuffer, offTriangle20, offTriangle40 - offTriangle20);
+				Triangle40 = new Memory<sbyte>(WaveBuffer, offTriangle40, offTriangle80 - offTriangle40);
+				Triangle80 = new Memory<sbyte>(WaveBuffer, offTriangle80, offSawtooth04 - offTriangle80);
+				Sawtooth04 = new Memory<sbyte>(WaveBuffer, offSawtooth04, offSawtooth08 - offSawtooth04);
+				Sawtooth08 = new Memory<sbyte>(WaveBuffer, offSawtooth08, offSawtooth10 - offSawtooth08);
+				Sawtooth10 = new Memory<sbyte>(WaveBuffer, offSawtooth10, offSawtooth20 - offSawtooth10);
+				Sawtooth20 = new Memory<sbyte>(WaveBuffer, offSawtooth20, offSawtooth40 - offSawtooth20);
+				Sawtooth40 = new Memory<sbyte>(WaveBuffer, offSawtooth40, offSawtooth80 - offSawtooth40);
+				Sawtooth80 = new Memory<sbyte>(WaveBuffer, offSawtooth80, offSquares - offSawtooth80);
+				Squares = new Memory<sbyte>(WaveBuffer, offSquares, offWhiteNoiseBig - offSquares);
+				WhiteNoiseBig = new Memory<sbyte>(WaveBuffer, offWhiteNoiseBig, offHighPasses - offWhiteNoiseBig);
+				HighPasses = new Memory<sbyte>(WaveBuffer, offHighPasses, WaveBuffer.Length - offHighPasses);
+
+				//not strictly necessary, it will work itself out, however these spans will be the expected size and not all of the remaining array.
+				waveCache.Add(0, LowPasses);
+				waveCache.Add(offTriangle04, Triangle04);
+				waveCache.Add(offTriangle08, Triangle08);
+				waveCache.Add(offTriangle10, Triangle10);
+				waveCache.Add(offTriangle20, Triangle20);
+				waveCache.Add(offTriangle40, Triangle40);
+				waveCache.Add(offTriangle80, Triangle80);
+				waveCache.Add(offSawtooth04, Sawtooth04);
+				waveCache.Add(offSawtooth08, Sawtooth08);
+				waveCache.Add(offSawtooth10, Sawtooth10);
+				waveCache.Add(offSawtooth20, Sawtooth20);
+				waveCache.Add(offSawtooth40, Sawtooth40);
+				waveCache.Add(offSawtooth80, Sawtooth80);
+				waveCache.Add(offSquares, Squares);
+				waveCache.Add(offWhiteNoiseBig, WhiteNoiseBig);
+				waveCache.Add(offHighPasses, HighPasses);
+
+				Generate();
+			}
+
+			private void Generate()
+			{
+				GenerateSawtooth(Sawtooth04.Span, 0x04);
+				GenerateSawtooth(Sawtooth08.Span, 0x08);
+				GenerateSawtooth(Sawtooth10.Span, 0x10);
+				GenerateSawtooth(Sawtooth20.Span, 0x20);
+				GenerateSawtooth(Sawtooth40.Span, 0x40);
+				GenerateSawtooth(Sawtooth80.Span, 0x80);
+				GenerateTriangle(Triangle04.Span, 0x04);
+				GenerateTriangle(Triangle08.Span, 0x08);
+				GenerateTriangle(Triangle10.Span, 0x10);
+				GenerateTriangle(Triangle20.Span, 0x20);
+				GenerateTriangle(Triangle40.Span, 0x40);
+				GenerateTriangle(Triangle80.Span, 0x80);
+				GenerateSquare(Squares.Span);
+				GenerateWhiteNoise(WhiteNoiseBig.Span, 0x280 * 3);
+				GenerateFilterWaveforms(new Span<sbyte>(WaveBuffer, offTriangle04, offHighPasses - offTriangle04), LowPasses.Span, HighPasses.Span);
+			}
+
+			public int WaveToOffset(Memory<sbyte> wave)
+			{
+				if (wave.Equals(LowPasses)) return offLowPasses;
+				if (wave.Equals(Triangle04)) return offTriangle04;
+				if (wave.Equals(Triangle08)) return offTriangle08;
+				if (wave.Equals(Triangle10)) return offTriangle10;
+				if (wave.Equals(Triangle20)) return offTriangle20;
+				if (wave.Equals(Triangle40)) return offTriangle40;
+				if (wave.Equals(Triangle80)) return offTriangle80;
+				if (wave.Equals(Sawtooth04)) return offSawtooth04;
+				if (wave.Equals(Sawtooth08)) return offSawtooth08;
+				if (wave.Equals(Sawtooth10)) return offSawtooth10;
+				if (wave.Equals(Sawtooth20)) return offSawtooth20;
+				if (wave.Equals(Sawtooth40)) return offSawtooth40;
+				if (wave.Equals(Sawtooth80)) return offSawtooth80;
+				if (wave.Equals(Squares)) return offSquares;
+				if (wave.Equals(WhiteNoiseBig)) return offWhiteNoiseBig;
+				if (wave.Equals(HighPasses)) return offHighPasses;
+				throw new ArgumentOutOfRangeException();
+			}
+
+			private readonly Dictionary<int, Memory<sbyte>> waveCache = new Dictionary<int, Memory<sbyte>>();
+
+			public Memory<sbyte> OffsetToWave(int offset)
+			{
+				if (waveCache.TryGetValue(offset, out var wave))
+					return wave;
+				return waveCache[offset] = new Memory<sbyte>(WaveBuffer, offset, WaveBuffer.Length - offset);
+			}
+
+			private static void clip(ref float x)
+			{
+				if (x > 127.0f)
 				{
-					float fre = (float)freq * 1.25f / 100.0f;
-					float high, mid = 0.0f, low = 0.0f;
-					for (int i = 0; i <= LengthTable[waves]; i++)
-					{
-						high = Buffer[a0 + i] - mid - low;
-						clip(ref high);
-						mid += high * fre;
-						clip(ref mid);
-						low += mid * fre;
-						clip(ref low);
-					}
+					x = 127.0f;
+					return;
+				}
 
-					for (int i = 0; i <= LengthTable[waves]; i++)
-					{
-						high = Buffer[a0 + i] - mid - low;
-						clip(ref high);
-						mid += high * fre;
-						clip(ref mid);
-						low += mid * fre;
-						clip(ref low);
-						Low[lowHigh] = (sbyte)low;
-						High[lowHigh] = (sbyte)high;
-						lowHigh++;
-					}
-
-					a0 += LengthTable[waves] + 1;
+				if (x < -128.0f)
+				{
+					x = -128.0f;
+					return;
 				}
 			}
-		}
 
-		private void GenerateTriangle(Span<sbyte> Buffer, int Len)
-		{
-			int d2 = Len;
-			int d5 = d2 >> 2;
-			int d1 = 128 / d5;
-			int d4 = -(d2 >> 1);
-			//sbyte* edi = Buffer;
-			int edi = 0;
-			int eax = 0;
-			for (int ecx = 0; ecx < d5; ecx++)
+			private void GenerateFilterWaveforms(Span<sbyte> Buffer, Span<sbyte> Low, Span<sbyte> High)
 			{
-				Buffer[edi++] = (sbyte)eax;
-				eax += d1;
+				int[] LengthTable =
+				{
+					3, 7, 0xf, 0x1f, 0x3f, 0x7f, 3, 7, 0xf, 0x1f, 0x3f, 0x7f,
+					0x7f, 0x7f, 0x7f, 0x7f, 0x7f, 0x7f, 0x7f, 0x7f, 0x7f, 0x7f, 0x7f, 0x7f, 0x7f, 0x7f, 0x7f, 0x7f, 0x7f, 0x7f, 0x7f, 0x7f,
+					0x7f, 0x7f, 0x7f, 0x7f, 0x7f, 0x7f, 0x7f, 0x7f, 0x7f, 0x7f, 0x7f, 0x7f,
+					(0x280 * 3) - 1
+				};
+
+				int lowHigh = 0;
+				for (int temp = 0, freq = 8; temp < 31; temp++, freq += 3)
+				{
+					int a0 = 0;
+					for (int waves = 0; waves < 6 + 6 + 0x20 + 1; waves++)
+					{
+						float fre = (float)freq * 1.25f / 100.0f;
+						float high, mid = 0.0f, low = 0.0f;
+						for (int i = 0; i <= LengthTable[waves]; i++)
+						{
+							high = Buffer[a0 + i] - mid - low;
+							clip(ref high);
+							mid += high * fre;
+							clip(ref mid);
+							low += mid * fre;
+							clip(ref low);
+						}
+
+						for (int i = 0; i <= LengthTable[waves]; i++)
+						{
+							high = Buffer[a0 + i] - mid - low;
+							clip(ref high);
+							mid += high * fre;
+							clip(ref mid);
+							low += mid * fre;
+							clip(ref low);
+							Low[lowHigh] = (sbyte)low;
+							High[lowHigh] = (sbyte)high;
+							lowHigh++;
+						}
+
+						a0 += LengthTable[waves] + 1;
+					}
+				}
 			}
 
-			Buffer[edi++] = 0x7f;
-			if (d5 != 1)
+			private void GenerateTriangle(Span<sbyte> Buffer, int Len)
 			{
-				eax = 128;
-				for (int ecx = 0; ecx < d5 - 1; ecx++)
+				int d2 = Len;
+				int d5 = d2 >> 2;
+				int d1 = 128 / d5;
+				int d4 = -(d2 >> 1);
+				//sbyte* edi = Buffer;
+				int edi = 0;
+				int eax = 0;
+				for (int ecx = 0; ecx < d5; ecx++)
 				{
-					eax -= d1;
 					Buffer[edi++] = (sbyte)eax;
+					eax += d1;
+				}
+
+				Buffer[edi++] = 0x7f;
+				if (d5 != 1)
+				{
+					eax = 128;
+					for (int ecx = 0; ecx < d5 - 1; ecx++)
+					{
+						eax -= d1;
+						Buffer[edi++] = (sbyte)eax;
+					}
+				}
+
+				int esi = edi + d4;
+				for (int ecx = 0; ecx < d5 * 2; ecx++)
+				{
+					Buffer[edi++] = Buffer[esi++];
+					if (Buffer[edi - 1] == 0x7f) Buffer[edi - 1] = -128;
+					else Buffer[edi - 1] = (sbyte)-Buffer[edi - 1];
 				}
 			}
 
-			int esi = edi + d4;
-			for (int ecx = 0; ecx < d5 * 2; ecx++)
+			private void GenerateSquare(Span<sbyte> Buffer)
 			{
-				Buffer[edi++] = Buffer[esi++];
-				if (Buffer[edi - 1] == 0x7f) Buffer[edi - 1] = -128;
-				else Buffer[edi - 1] = (sbyte)-Buffer[edi - 1];
-			}
-		}
-
-		private void GenerateSquare(Span<sbyte> Buffer)
-		{
-			int edi = 0;
-			for (int ebx = 1; ebx <= 0x20; ebx++)
-			{
-				for (int ecx = 0; ecx < (0x40 - ebx) * 2; ecx++) Buffer[edi++] = -128;
-				for (int ecx = 0; ecx < ebx * 2; ecx++) Buffer[edi++] = 0x7f;
-			}
-		}
-
-		private void GenerateSawtooth(Span<sbyte> Buffer, int Len)
-		{
-			int edi = 0;
-			int ebx = 256 / (Len - 1), eax = -128;
-			for (int ecx = 0; ecx < Len; ecx++)
-			{
-				Buffer[edi++] = (sbyte)eax;
-				eax += ebx;
-			}
-		}
-
-		private void GenerateWhiteNoise(Span<sbyte> Buffer, int Len)
-		{
-			//	__asm {
-			//		mov edi, Buffer
-			//		mov ecx, Len
-			//		mov eax, 0x41595321 // AYS!
-			//loop0:	test eax, 0x100
-			//		je lower
-			//		cmp ax, 0
-			//		jl mi
-			//		mov byte ptr [edi], 0x7f
-			//		jmp weida
-			//mi:		mov byte ptr [edi], 0x80
-			//		jmp weida
-			//lower:	mov byte ptr [edi], al
-			//weida:	inc edi
-			//		ror eax, 5
-			//		xor al, 10011010b
-			//		mov bx, ax
-			//		rol eax, 2
-			//		add bx, ax
-			//		xor ax, bx
-			//		ror eax, 3
-			//		dec ecx
-			//		jnz loop0
-			//	}
-
-			int eax = 0x41595321;
-			ushort bx;
-			int bptr = 0;
-			while (Len-- != 0)
-			{
-				if ((eax & 0x100) != 0)
+				int edi = 0;
+				for (int ebx = 1; ebx <= 0x20; ebx++)
 				{
-					if ((short)eax >= 0)
-						Buffer[bptr++] = 0x7f;
+					for (int ecx = 0; ecx < (0x40 - ebx) * 2; ecx++) Buffer[edi++] = -128;
+					for (int ecx = 0; ecx < ebx * 2; ecx++) Buffer[edi++] = 0x7f;
+				}
+			}
+
+			private void GenerateSawtooth(Span<sbyte> Buffer, int Len)
+			{
+				int edi = 0;
+				int ebx = 256 / (Len - 1), eax = -128;
+				for (int ecx = 0; ecx < Len; ecx++)
+				{
+					Buffer[edi++] = (sbyte)eax;
+					eax += ebx;
+				}
+			}
+
+			private void GenerateWhiteNoise(Span<sbyte> Buffer, int Len)
+			{
+				//	__asm {
+				//		mov edi, Buffer
+				//		mov ecx, Len
+				//		mov eax, 0x41595321 // AYS!
+				//loop0:	test eax, 0x100
+				//		je lower
+				//		cmp ax, 0
+				//		jl mi
+				//		mov byte ptr [edi], 0x7f
+				//		jmp weida
+				//mi:		mov byte ptr [edi], 0x80
+				//		jmp weida
+				//lower:	mov byte ptr [edi], al
+				//weida:	inc edi
+				//		ror eax, 5
+				//		xor al, 10011010b
+				//		mov bx, ax
+				//		rol eax, 2
+				//		add bx, ax
+				//		xor ax, bx
+				//		ror eax, 3
+				//		dec ecx
+				//		jnz loop0
+				//	}
+
+				int eax = 0x41595321;
+				ushort bx;
+				int bptr = 0;
+				while (Len-- != 0)
+				{
+					if ((eax & 0x100) != 0)
+					{
+						if ((short)eax >= 0)
+							Buffer[bptr++] = 0x7f;
+						else
+							Buffer[bptr++] = -128;
+					}
 					else
-						Buffer[bptr++] = -128;
-				}
-				else
-				{
-					Buffer[bptr++] = (sbyte)eax;
-				}
+					{
+						Buffer[bptr++] = (sbyte)eax;
+					}
 
-				eax = (eax >> 5) | (eax << 27);
-				eax = eax ^ (128 + 16 + 8 + 2);
-				bx = (ushort)eax;
-				eax = (eax << 2) | (eax >> 30);
-				bx += (ushort)eax;
-				eax ^= bx;
-				eax = (eax >> 3) | (eax << 29);
+					eax = (eax >> 5) | (eax << 27);
+					eax = eax ^ (128 + 16 + 8 + 2);
+					bx = (ushort)eax;
+					eax = (eax << 2) | (eax >> 30);
+					bx += (ushort)eax;
+					eax ^= bx;
+					eax = (eax >> 3) | (eax << 29);
+				}
 			}
 		}
 	}
