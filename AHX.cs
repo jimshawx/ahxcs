@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Text;
 
@@ -87,7 +88,7 @@ namespace AHX
 		public int Playing, Tempo;
 		public int PosNr, PosJump;
 		public int NoteNr, PosJumpNote;
-		public sbyte[][] WaveformTab = new sbyte[4][];
+		public Memory<sbyte>[] WaveformTab = new Memory<sbyte>[4];
 		public int WNRandom;
 
 		private static int[] VibratoTable =
@@ -812,7 +813,7 @@ namespace AHX
 				WaveformTab[2] = Voices[v].SquareTempBuffer;
 				for (int i = 0; i < (1 << Voices[v].WaveLength) * 4; i++)
 				{
-					Voices[v].SquareTempBuffer[i] = Waves.Buffer[SquarePtr];
+					Voices[v].SquareTempBuffer[i] = Waves.WaveBuffer[SquarePtr];
 					SquarePtr += Delta;
 				}
 				Voices[v].NewWaveform = 1;
@@ -839,7 +840,7 @@ namespace AHX
 					if (Voices[v].Waveform < 3 - 1)
 					{
 						//GetWLWaveformlor2
-						int[] Offsets = {0x00, 0x04, 0x04 + 0x08, 0x04 + 0x08 + 0x10, 0x04 + 0x08 + 0x10 + 0x20, 0x04 + 0x08 + 0x10 + 0x20 + 0x40};
+						int[] Offsets = { 0x00, 0x04, 0x04 + 0x08, 0x04 + 0x08 + 0x10, 0x04 + 0x08 + 0x10 + 0x20, 0x04 + 0x08 + 0x10 + 0x20 + 0x40 };
 						AudioSource += Offsets[Voices[v].WaveLength];
 					}
 
@@ -852,7 +853,7 @@ namespace AHX
 						WNRandom = ((((WNRandom >> 8) | (WNRandom << 24)) + 782323) ^ 75) - 6735;
 					}
 
-					Voices[v].AudioSource = Waves.OffsetToWave(AudioSource, WaveformTab[Voices[v].Waveform]);
+					Voices[v].AudioSource = Waves.OffsetToWave(AudioSource);
 				}
 			}
 			//StillHoldWaveform
@@ -1049,167 +1050,111 @@ namespace AHX
 		//public sbyte[] WhiteNoiseBig = new sbyte[0x280 * 3];
 		//public sbyte[] HighPasses = new sbyte[(0xfc + 0xfc + 0x80 * 0x1f + 0x80 + 3 * 0x280) * 31];
 
-		public sbyte[] Buffer = new sbyte[TotalSize];
+		public sbyte[] WaveBuffer = new sbyte[TotalSize];
 
-		public const int offLowPasses = 0;
-		public const int offTriangle04 = ((0xfc + 0xfc + 0x80 * 0x1f + 0x80 + 3 * 0x280) * 31);
-		public const int offTriangle08 = ((0xfc + 0xfc + 0x80 * 0x1f + 0x80 + 3 * 0x280) * 31) + 4;
-		public const int offTriangle10 = ((0xfc + 0xfc + 0x80 * 0x1f + 0x80 + 3 * 0x280) * 31) + 4 + 8;
-		public const int offTriangle20 = ((0xfc + 0xfc + 0x80 * 0x1f + 0x80 + 3 * 0x280) * 31) + 4 + 8 + 16;
-		public const int offTriangle40 = ((0xfc + 0xfc + 0x80 * 0x1f + 0x80 + 3 * 0x280) * 31) + 4 + 8 + 16 + 32;
-		public const int offTriangle80 = ((0xfc + 0xfc + 0x80 * 0x1f + 0x80 + 3 * 0x280) * 31) + 4 + 8 + 16 + 32 + 64;
-		public const int offSawtooth04 = ((0xfc + 0xfc + 0x80 * 0x1f + 0x80 + 3 * 0x280) * 31) + 4 + 8 + 16 + 32 + 64 + 128;
-		public const int offSawtooth08 = ((0xfc + 0xfc + 0x80 * 0x1f + 0x80 + 3 * 0x280) * 31) + 4 + 8 + 16 + 32 + 64 + 128 + 4;
-		public const int offSawtooth10 = ((0xfc + 0xfc + 0x80 * 0x1f + 0x80 + 3 * 0x280) * 31) + 4 + 8 + 16 + 32 + 64 + 128 + 4 + 8;
-		public const int offSawtooth20 = ((0xfc + 0xfc + 0x80 * 0x1f + 0x80 + 3 * 0x280) * 31) + 4 + 8 + 16 + 32 + 64 + 128 + 4 + 8 + 16;
-		public const int offSawtooth40 = ((0xfc + 0xfc + 0x80 * 0x1f + 0x80 + 3 * 0x280) * 31) + 4 + 8 + 16 + 32 + 64 + 128 + 4 + 8 + 16 + 32;
-		public const int offSawtooth80 = ((0xfc + 0xfc + 0x80 * 0x1f + 0x80 + 3 * 0x280) * 31) + 4 + 8 + 16 + 32 + 64 + 128 + 4 + 8 + 16 + 32 + 64;
+		private const int offLowPasses = 0;
+		private const int offTriangle04 = ((0xfc + 0xfc + 0x80 * 0x1f + 0x80 + 3 * 0x280) * 31);
+		private const int offTriangle08 = ((0xfc + 0xfc + 0x80 * 0x1f + 0x80 + 3 * 0x280) * 31) + 4;
+		private const int offTriangle10 = ((0xfc + 0xfc + 0x80 * 0x1f + 0x80 + 3 * 0x280) * 31) + 4 + 8;
+		private const int offTriangle20 = ((0xfc + 0xfc + 0x80 * 0x1f + 0x80 + 3 * 0x280) * 31) + 4 + 8 + 16;
+		private const int offTriangle40 = ((0xfc + 0xfc + 0x80 * 0x1f + 0x80 + 3 * 0x280) * 31) + 4 + 8 + 16 + 32;
+		private const int offTriangle80 = ((0xfc + 0xfc + 0x80 * 0x1f + 0x80 + 3 * 0x280) * 31) + 4 + 8 + 16 + 32 + 64;
+		private const int offSawtooth04 = ((0xfc + 0xfc + 0x80 * 0x1f + 0x80 + 3 * 0x280) * 31) + 4 + 8 + 16 + 32 + 64 + 128;
+		private const int offSawtooth08 = ((0xfc + 0xfc + 0x80 * 0x1f + 0x80 + 3 * 0x280) * 31) + 4 + 8 + 16 + 32 + 64 + 128 + 4;
+		private const int offSawtooth10 = ((0xfc + 0xfc + 0x80 * 0x1f + 0x80 + 3 * 0x280) * 31) + 4 + 8 + 16 + 32 + 64 + 128 + 4 + 8;
+		private const int offSawtooth20 = ((0xfc + 0xfc + 0x80 * 0x1f + 0x80 + 3 * 0x280) * 31) + 4 + 8 + 16 + 32 + 64 + 128 + 4 + 8 + 16;
+		private const int offSawtooth40 = ((0xfc + 0xfc + 0x80 * 0x1f + 0x80 + 3 * 0x280) * 31) + 4 + 8 + 16 + 32 + 64 + 128 + 4 + 8 + 16 + 32;
+		private const int offSawtooth80 = ((0xfc + 0xfc + 0x80 * 0x1f + 0x80 + 3 * 0x280) * 31) + 4 + 8 + 16 + 32 + 64 + 128 + 4 + 8 + 16 + 32 + 64;
 		public const int offSquares = ((0xfc + 0xfc + 0x80 * 0x1f + 0x80 + 3 * 0x280) * 31) + 4 + 8 + 16 + 32 + 64 + 128 + 4 + 8 + 16 + 32 + 64 + 128;
-		public const int offWhiteNoiseBig = ((0xfc + 0xfc + 0x80 * 0x1f + 0x80 + 3 * 0x280) * 31) + 4 + 8 + 16 + 32 + 64 + 128 + 4 + 8 + 16 + 32 + 64 + 128 + (0x80 * 0x20);
-		public const int offHighPasses = ((0xfc + 0xfc + 0x80 * 0x1f + 0x80 + 3 * 0x280) * 31) + 4 + 8 + 16 + 32 + 64 + 128 + 4 + 8 + 16 + 32 + 64 + 128 + (0x80 * 0x20) + (0x280 * 3);
+		private const int offWhiteNoiseBig = ((0xfc + 0xfc + 0x80 * 0x1f + 0x80 + 3 * 0x280) * 31) + 4 + 8 + 16 + 32 + 64 + 128 + 4 + 8 + 16 + 32 + 64 + 128 + (0x80 * 0x20);
+		private const int offHighPasses = ((0xfc + 0xfc + 0x80 * 0x1f + 0x80 + 3 * 0x280) * 31) + 4 + 8 + 16 + 32 + 64 + 128 + 4 + 8 + 16 + 32 + 64 + 128 + (0x80 * 0x20) + (0x280 * 3);
 		private const int TotalSize = ((0xfc + 0xfc + 0x80 * 0x1f + 0x80 + 3 * 0x280) * 31) + 4 + 8 + 16 + 32 + 64 + 128 + 4 + 8 + 16 + 32 + 64 + 128 + (0x80 * 0x20) + (0x280 * 3) + ((0xfc + 0xfc + 0x80 * 0x1f + 0x80 + 3 * 0x280) * 31);
 
-		//public Memory<sbyte> LowPasses = new Memory(Buffer, ..offTriangle04];
-		//public Memory<sbyte> Triangle04 = new Memory(Buffer, offTriangle04..offTriangle08];
-		//public Memory<sbyte> Triangle08 = new Memory(Buffer, offTriangle08..offTriangle10];
-		//public Memory<sbyte> Triangle10 = new Memory(Buffer, offTriangle10..offTriangle20];
-		//public Memory<sbyte> Triangle20 = new Memory(Buffer, offTriangle20..offTriangle40];
-		//public Memory<sbyte> Triangle40 = new Memory(Buffer, offTriangle40..offTriangle80];
-		//public Memory<sbyte> Triangle80 = new Memory(Buffer, offTriangle80..offSawtooth04];
-		//public Memory<sbyte> Sawtooth04 = new Memory(Buffer, offSawtooth04..offSawtooth08];
-		//public Memory<sbyte> Sawtooth08 = new Memory(Buffer, offSawtooth08..offSawtooth10];
-		//public Memory<sbyte> Sawtooth10 = new Memory(Buffer, offSawtooth10..offSawtooth20];
-		//public Memory<sbyte> Sawtooth20 = new Memory(Buffer, offSawtooth20..offSawtooth40];
-		//public Memory<sbyte> Sawtooth40 = new Memory(Buffer, offSawtooth40..offSawtooth80];
-		//public Memory<sbyte> Sawtooth80 = new Memory(Buffer, offSawtooth80..offSquares];
-		//public Memory<sbyte> Squares = new Memory(Buffer, offSquares..offWhiteNoiseBig];
-		//public Memory<sbyte> WhiteNoiseBig = new Memory(Buffer, offWhiteNoiseBig..offHighPasses];
-		//public Memory<sbyte> HighPasses = new Memory(Buffer, offHighPasses..];
-
-		public sbyte[] LowPasses;
-		public sbyte[] Triangle04;
-		public sbyte[] Triangle08;
-		public sbyte[] Triangle10;
-		public sbyte[] Triangle20;
-		public sbyte[] Triangle40;
-		public sbyte[] Triangle80;
-		public sbyte[] Sawtooth04;
-		public sbyte[] Sawtooth08;
-		public sbyte[] Sawtooth10;
-		public sbyte[] Sawtooth20;
-		public sbyte[] Sawtooth40;
-		public sbyte[] Sawtooth80;
-		public sbyte[] Squares;
-		public sbyte[] WhiteNoiseBig;
-		public sbyte[] HighPasses;
+		public Memory<sbyte> LowPasses;
+		public Memory<sbyte> Triangle04;
+		public Memory<sbyte> Triangle08;
+		public Memory<sbyte> Triangle10;
+		public Memory<sbyte> Triangle20;
+		public Memory<sbyte> Triangle40;
+		public Memory<sbyte> Triangle80;
+		public Memory<sbyte> Sawtooth04;
+		public Memory<sbyte> Sawtooth08;
+		public Memory<sbyte> Sawtooth10;
+		public Memory<sbyte> Sawtooth20;
+		public Memory<sbyte> Sawtooth40;
+		public Memory<sbyte> Sawtooth80;
+		public Memory<sbyte> Squares;
+		public Memory<sbyte> WhiteNoiseBig;
+		public Memory<sbyte> HighPasses;
 
 		public AHXWaves()
 		{
+			LowPasses = new Memory<sbyte>(WaveBuffer, 0, offTriangle04);
+			Triangle04 = new Memory<sbyte>(WaveBuffer, offTriangle04, offTriangle08 - offTriangle04);
+			Triangle08 = new Memory<sbyte>(WaveBuffer, offTriangle08, offTriangle10 - offTriangle04);
+			Triangle10 = new Memory<sbyte>(WaveBuffer, offTriangle10, offTriangle20 - offTriangle10);
+			Triangle20 = new Memory<sbyte>(WaveBuffer, offTriangle20, offTriangle40 - offTriangle20);
+			Triangle40 = new Memory<sbyte>(WaveBuffer, offTriangle40, offTriangle80 - offTriangle40);
+			Triangle80 = new Memory<sbyte>(WaveBuffer, offTriangle80, offSawtooth04 - offTriangle80);
+			Sawtooth04 = new Memory<sbyte>(WaveBuffer, offSawtooth04, offSawtooth08 - offSawtooth04);
+			Sawtooth08 = new Memory<sbyte>(WaveBuffer, offSawtooth08, offSawtooth10 - offSawtooth08);
+			Sawtooth10 = new Memory<sbyte>(WaveBuffer, offSawtooth10, offSawtooth20 - offSawtooth10);
+			Sawtooth20 = new Memory<sbyte>(WaveBuffer, offSawtooth20, offSawtooth40 - offSawtooth20);
+			Sawtooth40 = new Memory<sbyte>(WaveBuffer, offSawtooth40, offSawtooth80 - offSawtooth40);
+			Sawtooth80 = new Memory<sbyte>(WaveBuffer, offSawtooth80, offSquares - offSawtooth80);
+			Squares = new Memory<sbyte>(WaveBuffer, offSquares, offWhiteNoiseBig - offSquares);
+			WhiteNoiseBig = new Memory<sbyte>(WaveBuffer, offWhiteNoiseBig, offHighPasses - offWhiteNoiseBig);
+			HighPasses = new Memory<sbyte>(WaveBuffer, offHighPasses, WaveBuffer.Length - offHighPasses);
+
 			Generate();
 		}
 
 		private void Generate()
 		{
-			//GenerateSawtooth(Sawtooth04, 0x04);
-			//GenerateSawtooth(Sawtooth08, 0x08);
-			//GenerateSawtooth(Sawtooth10, 0x10);
-			//GenerateSawtooth(Sawtooth20, 0x20);
-			//GenerateSawtooth(Sawtooth40, 0x40);
-			//GenerateSawtooth(Sawtooth80, 0x80);
-			//GenerateTriangle(Triangle04, 0x04);
-			//GenerateTriangle(Triangle08, 0x08);
-			//GenerateTriangle(Triangle10, 0x10);
-			//GenerateTriangle(Triangle20, 0x20);
-			//GenerateTriangle(Triangle40, 0x40);
-			//GenerateTriangle(Triangle80, 0x80);
-			//GenerateSquare(Squares);
-			//GenerateWhiteNoise(WhiteNoiseBig, 0x280 * 3);
-			////GenerateFilterWaveforms(
-			////				Triangle04.Concat(Triangle08).Concat(Triangle10).Concat(Triangle20).Concat(Triangle40).Concat(Triangle80)
-			////		.Concat(Sawtooth04).Concat(Sawtooth08).Concat(Sawtooth10).Concat(Sawtooth20).Concat(Sawtooth40).Concat(Sawtooth80)
-			////		.Concat(Squares).Concat(WhiteNoiseBig)
-			////		.ToArray()
-			////	, LowPasses, HighPasses);
-			//GenerateFilterWaveforms(Buffer[offTriangle04..], LowPasses, HighPasses);
-
-			GenerateSawtooth(offSawtooth04, 0x04);
-			GenerateSawtooth(offSawtooth08, 0x08);
-			GenerateSawtooth(offSawtooth10, 0x10);
-			GenerateSawtooth(offSawtooth20, 0x20);
-			GenerateSawtooth(offSawtooth40, 0x40);
-			GenerateSawtooth(offSawtooth80, 0x80);
-			GenerateTriangle(offTriangle04, 0x04);
-			GenerateTriangle(offTriangle08, 0x08);
-			GenerateTriangle(offTriangle10, 0x10);
-			GenerateTriangle(offTriangle20, 0x20);
-			GenerateTriangle(offTriangle40, 0x40);
-			GenerateTriangle(offTriangle80, 0x80);
-			GenerateSquare(offSquares);
-			GenerateWhiteNoise(offWhiteNoiseBig, 0x280 * 3);
-			GenerateFilterWaveforms(offTriangle04, offLowPasses, offHighPasses);
-
-			//farm out the generated data into some fixed arrays
-			LowPasses = Buffer[..offTriangle04];
-			Triangle04 = Buffer[offTriangle04..offTriangle08];
-			Triangle08 = Buffer[offTriangle08..offTriangle10];
-			Triangle10 = Buffer[offTriangle10..offTriangle20];
-			Triangle20 = Buffer[offTriangle20..offTriangle40];
-			Triangle40 = Buffer[offTriangle40..offTriangle80];
-			Triangle80 = Buffer[offTriangle80..offSawtooth04];
-			Sawtooth04 = Buffer[offSawtooth04..offSawtooth08];
-			Sawtooth08 = Buffer[offSawtooth08..offSawtooth10];
-			Sawtooth10 = Buffer[offSawtooth10..offSawtooth20];
-			Sawtooth20 = Buffer[offSawtooth20..offSawtooth40];
-			Sawtooth40 = Buffer[offSawtooth40..offSawtooth80];
-			Sawtooth80 = Buffer[offSawtooth80..offSquares];
-			Squares = Buffer[offSquares..offWhiteNoiseBig];
-			WhiteNoiseBig = Buffer[offWhiteNoiseBig..offHighPasses];
-			HighPasses = Buffer[offHighPasses..];
+			GenerateSawtooth(Sawtooth04.Span, 0x04);
+			GenerateSawtooth(Sawtooth08.Span, 0x08);
+			GenerateSawtooth(Sawtooth10.Span, 0x10);
+			GenerateSawtooth(Sawtooth20.Span, 0x20);
+			GenerateSawtooth(Sawtooth40.Span, 0x40);
+			GenerateSawtooth(Sawtooth80.Span, 0x80);
+			GenerateTriangle(Triangle04.Span, 0x04);
+			GenerateTriangle(Triangle08.Span, 0x08);
+			GenerateTriangle(Triangle10.Span, 0x10);
+			GenerateTriangle(Triangle20.Span, 0x20);
+			GenerateTriangle(Triangle40.Span, 0x40);
+			GenerateTriangle(Triangle80.Span, 0x80);
+			GenerateSquare(Squares.Span);
+			GenerateWhiteNoise(WhiteNoiseBig.Span, 0x280 * 3);
+			GenerateFilterWaveforms(new Span<sbyte>(WaveBuffer, offTriangle04, offHighPasses - offTriangle04), LowPasses.Span, HighPasses.Span);
 		}
-		
-		public int WaveToOffset(sbyte[] wave)
+
+		public int WaveToOffset(Memory<sbyte> wave)
 		{
-			if (wave == LowPasses) return offLowPasses;
-			if (wave == Triangle04) return offTriangle04;
-			if (wave == Triangle08) return offTriangle08;
-			if (wave == Triangle10) return offTriangle10;
-			if (wave == Triangle20) return offTriangle20;
-			if (wave == Triangle40) return offTriangle40;
-			if (wave == Triangle80) return offTriangle80;
-			if (wave == Sawtooth04) return offSawtooth04;
-			if (wave == Sawtooth08) return offSawtooth08;
-			if (wave == Sawtooth10) return offSawtooth10;
-			if (wave == Sawtooth20) return offSawtooth20;
-			if (wave == Sawtooth40) return offSawtooth40;
-			if (wave == Sawtooth80) return offSawtooth80;
-			if (wave == Squares) return offSquares;
-			if (wave == WhiteNoiseBig) return offWhiteNoiseBig;
-			if (wave == HighPasses) return offHighPasses;
-			//return 0;
+			if (wave.Equals(LowPasses)) return offLowPasses;
+			if (wave.Equals(Triangle04)) return offTriangle04;
+			if (wave.Equals(Triangle08)) return offTriangle08;
+			if (wave.Equals(Triangle10)) return offTriangle10;
+			if (wave.Equals(Triangle20)) return offTriangle20;
+			if (wave.Equals(Triangle40)) return offTriangle40;
+			if (wave.Equals(Triangle80)) return offTriangle80;
+			if (wave.Equals(Sawtooth04)) return offSawtooth04;
+			if (wave.Equals(Sawtooth08)) return offSawtooth08;
+			if (wave.Equals(Sawtooth10)) return offSawtooth10;
+			if (wave.Equals(Sawtooth20)) return offSawtooth20;
+			if (wave.Equals(Sawtooth40)) return offSawtooth40;
+			if (wave.Equals(Sawtooth80)) return offSawtooth80;
+			if (wave.Equals(Squares)) return offSquares;
+			if (wave.Equals(WhiteNoiseBig)) return offWhiteNoiseBig;
+			if (wave.Equals(HighPasses)) return offHighPasses;
 			throw new ArgumentOutOfRangeException();
 		}
-		
-		public sbyte[] OffsetToWave(int offset, sbyte[] unchanged)
+
+		private readonly Dictionary<int, Memory<sbyte>> waveCache = new Dictionary<int, Memory<sbyte>>();
+		public Memory<sbyte> OffsetToWave(int offset)
 		{
-			if (offset == offLowPasses) return  LowPasses;
-			if (offset == offTriangle04) return Triangle04;
-			if (offset == offTriangle08) return Triangle08;
-			if (offset == offTriangle10) return Triangle10;
-			if (offset == offTriangle20) return Triangle20;
-			if (offset == offTriangle40) return Triangle40;
-			if (offset == offTriangle80) return Triangle80;
-			if (offset == offSawtooth04) return Sawtooth04;
-			if (offset == offSawtooth08) return Sawtooth08;
-			if (offset == offSawtooth10) return Sawtooth10;
-			if (offset == offSawtooth20) return Sawtooth20;
-			if (offset == offSawtooth40) return Sawtooth40;
-			if (offset == offSawtooth80) return Sawtooth80;
-			if (offset == offSquares) return Squares;
-			if (offset == offWhiteNoiseBig) return WhiteNoiseBig;
-			if (offset == offHighPasses) return HighPasses;
-			//if (offset == 0) return unchanged;
-			return Buffer[offset..];
-			throw new ArgumentOutOfRangeException();
+			if (waveCache.TryGetValue(offset, out var wave))
+				return wave;
+			return waveCache[offset] = new Memory<sbyte>(WaveBuffer, offset, WaveBuffer.Length - offset);
 		}
 
 		private static void clip(ref float x)
@@ -1227,8 +1172,7 @@ namespace AHX
 			}
 		}
 
-		//private void GenerateFilterWaveforms(sbyte[] Buffer, sbyte[] Low, sbyte[] High)
-		private void GenerateFilterWaveforms(int oBuffer, int oLow, int oHigh)
+		private void GenerateFilterWaveforms(Span<sbyte> Buffer, Span<sbyte> Low, Span<sbyte> High)
 		{
 			int[] LengthTable =  {
 				3, 7, 0xf, 0x1f, 0x3f, 0x7f, 3, 7, 0xf, 0x1f, 0x3f, 0x7f,
@@ -1236,10 +1180,6 @@ namespace AHX
 				0x7f,0x7f,0x7f,0x7f,0x7f,0x7f,0x7f,0x7f,0x7f,0x7f,0x7f,0x7f,
 				(0x280 * 3) - 1
 			};
-
-			var Buffer = new Span<sbyte>(this.Buffer, oBuffer, offHighPasses-offTriangle04);
-			var Low = new Span<sbyte>(this.Buffer, oLow, (0xfc + 0xfc + 0x80 * 0x1f + 0x80 + 3 * 0x280) * 31);
-			var High = new Span<sbyte>(this.Buffer, oHigh, (0xfc + 0xfc + 0x80 * 0x1f + 0x80 + 3 * 0x280) * 31);
 
 			int lowHigh = 0;
 			for (int temp = 0, freq = 8; temp < 31; temp++, freq += 3)
@@ -1277,11 +1217,8 @@ namespace AHX
 			}
 		}
 
-		//private void GenerateTriangle(sbyte[] Buffer, int Len)
-		private void GenerateTriangle(int oBuffer, int Len)
+		private void GenerateTriangle(Span<sbyte> Buffer, int Len)
 		{
-			var Buffer = new Span<sbyte>(this.Buffer, oBuffer, Len);
-
 			int d2 = Len;
 			int d5 = d2 >> 2;
 			int d1 = 128 / d5;
@@ -1315,11 +1252,8 @@ namespace AHX
 			}
 		}
 
-		//private void GenerateSquare(sbyte[] Buffer)
-		private void GenerateSquare(int oBuffer)
+		private void GenerateSquare(Span<sbyte> Buffer)
 		{
-			var Buffer = new Span<sbyte>(this.Buffer, oBuffer, 0x80 * 0x20);
-
 			int edi = 0;
 			for (int ebx = 1; ebx <= 0x20; ebx++)
 			{
@@ -1328,11 +1262,8 @@ namespace AHX
 			}
 		}
 
-		//private void GenerateSawtooth(sbyte[] Buffer, int Len)
-		private void GenerateSawtooth(int oBuffer, int Len)
+		private void GenerateSawtooth(Span<sbyte> Buffer, int Len)
 		{
-			var Buffer = new Span<sbyte>(this.Buffer, oBuffer, Len);
-
 			int edi = 0;
 			int ebx = 256 / (Len - 1), eax = -128;
 			for (int ecx = 0; ecx < Len; ecx++)
@@ -1342,11 +1273,8 @@ namespace AHX
 			}
 		}
 
-		//private void GenerateWhiteNoise(sbyte[] Buffer, int Len)
-		private void GenerateWhiteNoise(int oBuffer, int Len)
+		private void GenerateWhiteNoise(Span<sbyte> Buffer, int Len)
 		{
-			var Buffer = new Span<sbyte>(this.Buffer, oBuffer, Len);
-
 			//	__asm {
 			//		mov edi, Buffer
 			//		mov ecx, Len
@@ -1526,7 +1454,7 @@ namespace AHX
 					{
 						for (int i = 0; i < thiscount; i++)
 						{
-							MixingBuffer[mb + mixpos++] += VolTab[Player.Voices[v].VoiceBuffer[pos[v] >> 16]+128];
+							MixingBuffer[mb + mixpos++] += VolTab[Player.Voices[v].VoiceBuffer[pos[v] >> 16] + 128];
 							pos[v] += delta;
 						}
 					}
