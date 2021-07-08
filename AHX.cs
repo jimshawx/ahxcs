@@ -889,14 +889,25 @@ namespace AHX
 			{
 				if (Voices[v].Waveform == 4 - 1)
 				{
-					Array.Copy(Voices[v].AudioSource.ToArray(), Voices[v].VoiceBuffer, 0x280);
+					//for some reason, this copy MAVs.
+					//Array.Copy(Voices[v].AudioSource.ToArray(), Voices[v].VoiceBuffer, 0x280);
+					var src = Voices[v].AudioSource.Span;
+					for (int j = 0; j < 0x280; j++)
+						Voices[v].VoiceBuffer[j] = src[j];
 				}
 				else
 				{
 					int WaveLoops = (1 << (5 - Voices[v].WaveLength)) * 5;
 					for (int i = 0; i < WaveLoops; i++)
-						Array.Copy(Voices[v].AudioSource.ToArray(), 0, Voices[v].VoiceBuffer, i * 4 * (1 << Voices[v].WaveLength), 4 * (1 << Voices[v].WaveLength));
+					{
+						//for some reason, this copy MAVs.
+						//Array.Copy(Voices[v].AudioSource.ToArray(), 0, Voices[v].VoiceBuffer, i * 4 * (1 << Voices[v].WaveLength), 4 * (1 << Voices[v].WaveLength));
+						var src = Voices[v].AudioSource.Span;
+						for (int j = 0; j < 4 * (1 << Voices[v].WaveLength); j++)
+							Voices[v].VoiceBuffer[i * 4 * (1 << Voices[v].WaveLength) + j] = src[j];
+					}
 				}
+
 				Voices[v].VoiceBuffer[0x280] = Voices[v].VoiceBuffer[0];
 			}
 		}
@@ -1105,6 +1116,24 @@ namespace AHX
 			Squares = new Memory<sbyte>(WaveBuffer, offSquares, offWhiteNoiseBig - offSquares);
 			WhiteNoiseBig = new Memory<sbyte>(WaveBuffer, offWhiteNoiseBig, offHighPasses - offWhiteNoiseBig);
 			HighPasses = new Memory<sbyte>(WaveBuffer, offHighPasses, WaveBuffer.Length - offHighPasses);
+
+			//not strictly necessary, it will work itself out, however these spans will be the expected size and not all of the remaining array.
+			waveCache.Add(0, LowPasses);
+			waveCache.Add(offTriangle04, Triangle04);
+			waveCache.Add(offTriangle08, Triangle08);
+			waveCache.Add(offTriangle10, Triangle10);
+			waveCache.Add(offTriangle20, Triangle20);
+			waveCache.Add(offTriangle40, Triangle40);
+			waveCache.Add(offTriangle80, Triangle80);
+			waveCache.Add(offSawtooth04, Sawtooth04);
+			waveCache.Add(offSawtooth08, Sawtooth08);
+			waveCache.Add(offSawtooth10, Sawtooth10);
+			waveCache.Add(offSawtooth20, Sawtooth20);
+			waveCache.Add(offSawtooth40, Sawtooth40);
+			waveCache.Add(offSawtooth80, Sawtooth80);
+			waveCache.Add(offSquares, Squares);
+			waveCache.Add(offWhiteNoiseBig, WhiteNoiseBig);
+			waveCache.Add(offHighPasses, HighPasses);
 
 			Generate();
 		}

@@ -19,6 +19,10 @@ namespace AHXcs
 				if (player.LoadSong(fname) != 0)
 				{
 					player.InitSubsong(0);
+
+					for (int i = 0; i <30; i++)
+						player.NextPosition();
+
 					output = new AHXWaveOut();
 					output.Init();
 					output.Play(player);

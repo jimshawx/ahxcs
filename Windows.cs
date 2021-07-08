@@ -26,25 +26,25 @@ namespace AHX
 		private static extern uint waveOutOpen(ref IntPtr hWaveOut, IntPtr uDeviceID, ref WAVEFORMATEX lpFormat, IntPtr dwCallback, IntPtr dwInstance, uint dwFlags);
 
 		[DllImport("winmm.dll")]
-		private static extern int waveOutClose(IntPtr hwo);
+		private static extern uint waveOutClose(IntPtr hwo);
 
 		[DllImport("winmm.dll")]
-		private static extern int waveOutRestart(IntPtr hwo);
+		private static extern uint waveOutRestart(IntPtr hwo);
 
 		[DllImport("winmm.dll")]
 		private static extern uint waveOutPrepareHeader(IntPtr hWaveOut, ref WAVEHDR pwh, int uSize);
 
 		[DllImport("winmm.dll")]
-		private static extern int waveOutUnprepareHeader(IntPtr hwo, ref WAVEHDR lpHdr, int cbwh);
+		private static extern uint waveOutUnprepareHeader(IntPtr hwo, ref WAVEHDR lpHdr, int cbwh);
 
 		[DllImport("winmm.dll")]
-		private static extern int waveOutReset(IntPtr hwo);
+		private static extern uint waveOutReset(IntPtr hwo);
 
 		[DllImport("winmm.dll")]
 		private static extern uint waveOutPause(IntPtr hwo);
 
 		[DllImport("winmm.dll")]
-		private static extern int waveOutWrite(IntPtr hwo, ref WAVEHDR lpHdr, int cbwh);
+		private static extern uint waveOutWrite(IntPtr hwo, ref WAVEHDR lpHdr, int cbwh);
 
 		[DllImport("winmm.dll")]
 		private static extern uint waveOutSetVolume(IntPtr uDeviceID, uint dwVolume);
