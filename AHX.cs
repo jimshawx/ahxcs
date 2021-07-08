@@ -823,27 +823,37 @@ namespace AHX
 
 			if (Voices[v].NewWaveform != 0)
 			{
-				//sbyte[] AudioSource = WaveformTab[Voices[v].Waveform];
-				int AudioSource = Waves.WaveToOffset( WaveformTab[Voices[v].Waveform]);
-				if (Voices[v].Waveform != 3 - 1)
+				if (Voices[v].Waveform == 2)
 				{
-					AudioSource += (Voices[v].FilterPos - 0x20) * (0xfc + 0xfc + 0x80 * 0x1f + 0x80 + 0x280 * 3);
+					Voices[v].AudioSource = WaveformTab[Voices[v].Waveform];
 				}
-				if (Voices[v].Waveform < 3 - 1)
+				else
 				{
-					//GetWLWaveformlor2
-					int[] Offsets = { 0x00, 0x04, 0x04 + 0x08, 0x04 + 0x08 + 0x10, 0x04 + 0x08 + 0x10 + 0x20, 0x04 + 0x08 + 0x10 + 0x20 + 0x40 };
-					AudioSource += Offsets[Voices[v].WaveLength];
+					//sbyte[] AudioSource = WaveformTab[Voices[v].Waveform];
+					int AudioSource = Waves.WaveToOffset(WaveformTab[Voices[v].Waveform]);
+					if (Voices[v].Waveform != 3 - 1)
+					{
+						AudioSource += (Voices[v].FilterPos - 0x20) * (0xfc + 0xfc + 0x80 * 0x1f + 0x80 + 0x280 * 3);
+					}
+
+					if (Voices[v].Waveform < 3 - 1)
+					{
+						//GetWLWaveformlor2
+						int[] Offsets = {0x00, 0x04, 0x04 + 0x08, 0x04 + 0x08 + 0x10, 0x04 + 0x08 + 0x10 + 0x20, 0x04 + 0x08 + 0x10 + 0x20 + 0x40};
+						AudioSource += Offsets[Voices[v].WaveLength];
+					}
+
+					if (Voices[v].Waveform == 4 - 1)
+					{
+						//AddRandomMoving
+						AudioSource += (WNRandom & (2 * 0x280 - 1)) & ~1;
+						//GoOnRandom
+						WNRandom += 2239384;
+						WNRandom = ((((WNRandom >> 8) | (WNRandom << 24)) + 782323) ^ 75) - 6735;
+					}
+
+					Voices[v].AudioSource = Waves.OffsetToWave(AudioSource, WaveformTab[Voices[v].Waveform]);
 				}
-				if (Voices[v].Waveform == 4 - 1)
-				{
-					//AddRandomMoving
-					AudioSource += (WNRandom & (2 * 0x280 - 1)) & ~1;
-					//GoOnRandom
-					WNRandom += 2239384;
-					WNRandom = ((((WNRandom >> 8) | (WNRandom << 24)) + 782323) ^ 75) - 6735;
-				}
-				Voices[v].AudioSource = Waves.OffsetToWave(AudioSource, WaveformTab[Voices[v].Waveform]);
 			}
 			//StillHoldWaveform
 			//AudioInitPeriod
@@ -878,13 +888,13 @@ namespace AHX
 			{
 				if (Voices[v].Waveform == 4 - 1)
 				{
-					Array.Copy(Voices[v].AudioSource, Voices[v].VoiceBuffer, 0x280);
+					Array.Copy(Voices[v].AudioSource.ToArray(), Voices[v].VoiceBuffer, 0x280);
 				}
 				else
 				{
 					int WaveLoops = (1 << (5 - Voices[v].WaveLength)) * 5;
 					for (int i = 0; i < WaveLoops; i++)
-						Array.Copy(Voices[v].AudioSource, 0, Voices[v].VoiceBuffer, i * 4 * (1 << Voices[v].WaveLength), 4 * (1 << Voices[v].WaveLength));
+						Array.Copy(Voices[v].AudioSource.ToArray(), 0, Voices[v].VoiceBuffer, i * 4 * (1 << Voices[v].WaveLength), 4 * (1 << Voices[v].WaveLength));
 				}
 				Voices[v].VoiceBuffer[0x280] = Voices[v].VoiceBuffer[0];
 			}
@@ -998,7 +1008,8 @@ namespace AHX
 		public int WaveLength;
 		public AHXPList PerfList;
 		public int NoteDelayWait, NoteDelayOn, NoteCutWait, NoteCutOn;
-		public sbyte[] AudioPointer, AudioSource;
+		public sbyte[] AudioPointer;
+		public Memory<sbyte> AudioSource;
 		public int AudioPeriod, AudioVolume;
 		public sbyte[] SquareTempBuffer = new sbyte[0x80];
 
@@ -1058,22 +1069,22 @@ namespace AHX
 		public const int offHighPasses = ((0xfc + 0xfc + 0x80 * 0x1f + 0x80 + 3 * 0x280) * 31) + 4 + 8 + 16 + 32 + 64 + 128 + 4 + 8 + 16 + 32 + 64 + 128 + (0x80 * 0x20) + (0x280 * 3);
 		private const int TotalSize = ((0xfc + 0xfc + 0x80 * 0x1f + 0x80 + 3 * 0x280) * 31) + 4 + 8 + 16 + 32 + 64 + 128 + 4 + 8 + 16 + 32 + 64 + 128 + (0x80 * 0x20) + (0x280 * 3) + ((0xfc + 0xfc + 0x80 * 0x1f + 0x80 + 3 * 0x280) * 31);
 
-		//public sbyte[] LowPasses => Buffer[..offTriangle04];
-		//public sbyte[] Triangle04 => Buffer[offTriangle04..offTriangle08];
-		//public sbyte[] Triangle08 => Buffer[offTriangle08..offTriangle10];
-		//public sbyte[] Triangle10 => Buffer[offTriangle10..offTriangle20];
-		//public sbyte[] Triangle20 => Buffer[offTriangle20..offTriangle40];
-		//public sbyte[] Triangle40 => Buffer[offTriangle40..offTriangle80];
-		//public sbyte[] Triangle80 => Buffer[offTriangle80..offSawtooth04];
-		//public sbyte[] Sawtooth04 => Buffer[offSawtooth04..offSawtooth08];
-		//public sbyte[] Sawtooth08 => Buffer[offSawtooth08..offSawtooth10];
-		//public sbyte[] Sawtooth10 => Buffer[offSawtooth10..offSawtooth20];
-		//public sbyte[] Sawtooth20 => Buffer[offSawtooth20..offSawtooth40];
-		//public sbyte[] Sawtooth40 => Buffer[offSawtooth40..offSawtooth80];
-		//public sbyte[] Sawtooth80 => Buffer[offSawtooth80..offSquares];
-		//public sbyte[] Squares => Buffer[offSquares..offWhiteNoiseBig];
-		//public sbyte[] WhiteNoiseBig => Buffer[offWhiteNoiseBig..offHighPasses];
-		//public sbyte[] HighPasses => Buffer[offHighPasses..];
+		//public Memory<sbyte> LowPasses = new Memory(Buffer, ..offTriangle04];
+		//public Memory<sbyte> Triangle04 = new Memory(Buffer, offTriangle04..offTriangle08];
+		//public Memory<sbyte> Triangle08 = new Memory(Buffer, offTriangle08..offTriangle10];
+		//public Memory<sbyte> Triangle10 = new Memory(Buffer, offTriangle10..offTriangle20];
+		//public Memory<sbyte> Triangle20 = new Memory(Buffer, offTriangle20..offTriangle40];
+		//public Memory<sbyte> Triangle40 = new Memory(Buffer, offTriangle40..offTriangle80];
+		//public Memory<sbyte> Triangle80 = new Memory(Buffer, offTriangle80..offSawtooth04];
+		//public Memory<sbyte> Sawtooth04 = new Memory(Buffer, offSawtooth04..offSawtooth08];
+		//public Memory<sbyte> Sawtooth08 = new Memory(Buffer, offSawtooth08..offSawtooth10];
+		//public Memory<sbyte> Sawtooth10 = new Memory(Buffer, offSawtooth10..offSawtooth20];
+		//public Memory<sbyte> Sawtooth20 = new Memory(Buffer, offSawtooth20..offSawtooth40];
+		//public Memory<sbyte> Sawtooth40 = new Memory(Buffer, offSawtooth40..offSawtooth80];
+		//public Memory<sbyte> Sawtooth80 = new Memory(Buffer, offSawtooth80..offSquares];
+		//public Memory<sbyte> Squares = new Memory(Buffer, offSquares..offWhiteNoiseBig];
+		//public Memory<sbyte> WhiteNoiseBig = new Memory(Buffer, offWhiteNoiseBig..offHighPasses];
+		//public Memory<sbyte> HighPasses = new Memory(Buffer, offHighPasses..];
 
 		public sbyte[] LowPasses;
 		public sbyte[] Triangle04;
@@ -1174,7 +1185,8 @@ namespace AHX
 			if (wave == Squares) return offSquares;
 			if (wave == WhiteNoiseBig) return offWhiteNoiseBig;
 			if (wave == HighPasses) return offHighPasses;
-			return 0;
+			//return 0;
+			throw new ArgumentOutOfRangeException();
 		}
 		
 		public sbyte[] OffsetToWave(int offset, sbyte[] unchanged)
@@ -1195,7 +1207,7 @@ namespace AHX
 			if (offset == offSquares) return Squares;
 			if (offset == offWhiteNoiseBig) return WhiteNoiseBig;
 			if (offset == offHighPasses) return HighPasses;
-			if (offset == 0) return unchanged;
+			//if (offset == 0) return unchanged;
 			return Buffer[offset..];
 			throw new ArgumentOutOfRangeException();
 		}
