@@ -4,7 +4,6 @@ using AHX;
 
 namespace AHXcs
 {
-
 	class Program
 	{
 		private static AHXPlayer player;

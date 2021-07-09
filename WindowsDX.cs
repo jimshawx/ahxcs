@@ -90,9 +90,7 @@ namespace AHX
 				Marshal.Copy(bytes, 0, blocks[i].xaudioBuffer.AudioDataPointer, bytes.Length);
 			}
 
-			xaudioVoice.BufferEnd += ptr => { blocks[ptr.ToInt32()].Active = false; };
-
-			xaudioVoice.Start();
+			xaudioVoice.BufferEnd += ptr => { blocks[ptr.ToInt32()].Active = false; PlayIt(); };
 
 			return 1;
 		}
@@ -112,26 +110,24 @@ namespace AHX
 			return 1;
 		}
 
-		//private Task t;
-		private Thread t;
-
 		public int StartBackgroundPlay()
 		{
 			StopPlaying = 0;
 
-			//t = new Task(() => ThreadEntry(this));
-			t = new Thread(()=>ThreadEntry(this));
-			t.Priority = ThreadPriority.AboveNormal;
-			//t.Priority = ThreadPriority.Highest;
-			t.Start();
+			//prime the playback buffer(s)
+			for (int i = 0; i < NrBlocks; i++)
+				PlayIt();
+
+			//start the audio
 			xaudioVoice.Start();
+
 			return 1;
 		}
 
 		public int StopBackgroundPlay()
 		{
 			StopPlaying = 1;
-			while (StopPlaying != 0) Thread.Sleep(Frames * (1000 / Hz) / 2);
+			//playback buffers will drain naturally
 			return 1;
 		}
 
@@ -171,27 +167,9 @@ namespace AHX
 			return 1;
 		}
 
-		private void ThreadEntry(object pArg)
-		{
-			var This = (AHXXAudio2)pArg;
-
-			This.EventLoop();
-		}
-
-		private void EventLoop()
-		{
-			// Main message loop
-			while (StopPlaying == 0)
-			{
-				if (Playing != 0) PlayIt();
-			}
-
-			StopPlaying = 0;
-		}
-
 		private void PlayIt()
 		{
-			if (xaudioVoice.State.BuffersQueued > NrBlocks) { Thread.Yield(); return;}
+			if (StopPlaying != 0) return;
 
 			// mix a new block (size: Frames frames = BlockLen)
 			MixBuffer();
