@@ -70,7 +70,6 @@ namespace AHX
 		{
 			this.Frames = Frames;
 			this.NrBlocks = NrBlocks;
-			blocks = new Block[NrBlocks];
 
 			if (base.Init(Frequency, Bits, Frames, Boost, Hz) == 0) return 0;
 
@@ -81,13 +80,13 @@ namespace AHX
 			
 			xaudioVoice = new SourceVoice(xaudio, wv, VoiceFlags.None);
 
-			var bytes = new byte[BlockLen];
-
+			blocks = new Block[NrBlocks];
 			for (int i = 0; i < NrBlocks; i++)
 			{
-				blocks[i] = new Block();
-				blocks[i].xaudioBuffer = new AudioBuffer {AudioBytes = bytes.Length, AudioDataPointer = Utilities.AllocateMemory(bytes.Length), PlayLength = bytes.Length / (wv.BitsPerSample / 8), Context = (IntPtr)i };
-				Marshal.Copy(bytes, 0, blocks[i].xaudioBuffer.AudioDataPointer, bytes.Length);
+				blocks[i] = new Block
+				{
+					xaudioBuffer = new AudioBuffer {AudioBytes = BlockLen, AudioDataPointer = Utilities.AllocateMemory(BlockLen), PlayLength = BlockLen / (wv.BitsPerSample / 8), Context = (IntPtr)i}
+				};
 			}
 
 			xaudioVoice.BufferEnd += ptr => { blocks[ptr.ToInt32()].Active = false; PlayIt(); };
