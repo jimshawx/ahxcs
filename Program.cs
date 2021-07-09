@@ -8,7 +8,8 @@ namespace AHXcs
 	class Program
 	{
 		private static AHXPlayer player;
-		private static AHXWaveOut output;
+		//private static AHXWaveOut output;
+		private static AHXXAudio2 output;
 
 		private static bool tune_init(string fname)
 		{
@@ -23,7 +24,8 @@ namespace AHXcs
 					for (int i = 0; i < 25; i++)
 						player.NextPosition();
 
-					output = new AHXWaveOut();
+					//output = new AHXWaveOut();
+					output = new AHXXAudio2();
 					output.Init();
 					output.Play(player);
 					return true;
