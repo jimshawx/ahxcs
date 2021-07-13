@@ -2,10 +2,11 @@ using System;
 using System.Runtime.InteropServices;
 using System.Threading;
 using System.Threading.Tasks;
+using AHXcs;
 
 namespace AHX
 {
-	public class AHXWaveOut : AHXOutput, IDisposable
+	public class AHXWaveOut : AHXOutput, IAHXOutput
 	{
 		[DllImport("kernel32.dll")]
 		private static extern int GetLastError();

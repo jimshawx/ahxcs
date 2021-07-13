@@ -7,7 +7,7 @@ namespace AHX
 {
 	// AHXPlayer ///////////////////////////////////////////////////////////////////////////////////////////////
 
-	public class AHXPlayer : IDisposable
+	public class AHXPlayer
 	{
 		public class AHXPListEntry
 		{
@@ -111,6 +111,11 @@ namespace AHX
 			0x00E2, 0x00D6, 0x00CA, 0x00BE, 0x00B4, 0x00AA, 0x00A0, 0x0097,
 			0x008F, 0x0087, 0x007F, 0x0078, 0x0071
 		};
+
+		public void Init()
+		{
+			Init(null);
+		}
 
 		public void Init(AHXWaves Waves = null)
 		{
@@ -942,22 +947,19 @@ namespace AHX
 			{
 				if (Voices[v].Waveform == 4 - 1)
 				{
-					//for some reason, this copy MAVs.
-					Array.Copy(Voices[v].AudioSource.ToArray(), Voices[v].VoiceBuffer, 0x280);
-					//var src = Voices[v].AudioSource.Span;
-					//for (int j = 0; j < 0x280; j++)
-					//	Voices[v].VoiceBuffer[j] = src[j];
+					var src = Voices[v].AudioSource.Span;
+					for (int j = 0; j < 0x280; j++)
+						Voices[v].VoiceBuffer[j] = src[j];
 				}
 				else
 				{
 					int WaveLoops = (1 << (5 - Voices[v].WaveLength)) * 5;
 					for (int i = 0; i < WaveLoops; i++)
 					{
-						//for some reason, this copy MAVs.
-						Array.Copy(Voices[v].AudioSource.ToArray(), 0, Voices[v].VoiceBuffer, i * 4 * (1 << Voices[v].WaveLength), 4 * (1 << Voices[v].WaveLength));
-						//var src = Voices[v].AudioSource.Span;
-						//for (int j = 0; j < 4 * (1 << Voices[v].WaveLength); j++)
-						//	Voices[v].VoiceBuffer[i * 4 * (1 << Voices[v].WaveLength) + j] = src[j];
+						var src = Voices[v].AudioSource.Span;
+						int size = 4 * (1 << Voices[v].WaveLength);
+						for (int j = 0; j < size; j++)
+							Voices[v].VoiceBuffer[i * size + j] = src[j];
 					}
 				}
 

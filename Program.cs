@@ -7,8 +7,7 @@ namespace AHXcs
 	class Program
 	{
 		private static AHXPlayer player;
-		//private static AHXWaveOut output;
-		private static AHXXAudio2 output;
+		private static IAHXOutput output;
 
 		private static bool tune_init(string fname)
 		{

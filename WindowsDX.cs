@@ -1,16 +1,14 @@
 using System;
 using System.Linq;
 using System.Runtime.InteropServices;
-using System.Threading;
-using System.Threading.Tasks;
-using AHX;
+using AHXcs;
 using SharpDX;
 using SharpDX.Multimedia;
 using SharpDX.XAudio2;
 
 namespace AHX
 {
-	public class AHXXAudio2 : AHXOutput, IDisposable
+	public class AHXXAudio2 : AHXOutput, IAHXOutput
 	{
 		private volatile int StopPlaying;
 		private int NrBlocks, Frames, BlockLen;
@@ -186,7 +184,8 @@ namespace AHX
 
 			int thissample;
 
-			var xaudioBuffer = blocks.First(x => !x.Active).xaudioBuffer;
+			var x = blocks.First(x => !x.Active);
+			x.Active = true;
 
 			if (Bits == 16)
 			{
@@ -196,7 +195,7 @@ namespace AHX
 					thissample = MixingBuffer[s] << 6; // 16 bit
 					lpChunkDataW[s] = (short)(thissample < LOW_CLIP16 ? LOW_CLIP16 : thissample > HI_CLIP16 ? HI_CLIP16 : thissample);
 				}
-				Marshal.Copy(lpChunkDataW, 0, xaudioBuffer.AudioDataPointer, lpChunkDataW.Length);
+				Marshal.Copy(lpChunkDataW, 0, x.xaudioBuffer.AudioDataPointer, lpChunkDataW.Length);
 			}
 			else if (Bits == 8)
 			{
@@ -206,9 +205,9 @@ namespace AHX
 					thissample = MixingBuffer[s] >> 2; // 8 bit
 					lpChunkDataB[s] = (byte)((thissample < LOW_CLIP8 ? LOW_CLIP8 : thissample > HI_CLIP8 ? HI_CLIP8 : thissample) + 128);
 				}
-				Marshal.Copy(lpChunkDataB, 0, xaudioBuffer.AudioDataPointer, lpChunkDataB.Length);
+				Marshal.Copy(lpChunkDataB, 0, x.xaudioBuffer.AudioDataPointer, lpChunkDataB.Length);
 			}
-			xaudioVoice.SubmitSourceBuffer(xaudioBuffer, null);
+			xaudioVoice.SubmitSourceBuffer(x.xaudioBuffer, null);
 		}
 	}
 }
